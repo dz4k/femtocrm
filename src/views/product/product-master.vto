@@ -1,0 +1,29 @@
+{{ layout 'layout.vto' }}
+
+<main class="width:100% padding-inline">
+  <h1>Ürünler</h1>
+  
+  <div class="flex-row justify-content:space-between">
+    <span>{{ products.length }} ürün</span>
+    <div class="tool-bar">
+      <search aria-label="Ürün ara">
+        <input
+          type="search"
+          placeholder="Ürün ara"
+          hx-get=""
+          hx-trigger="input delay:.2s"
+          hx-target="#product-table-container"
+          hx-swap="innerHTML"
+          name="q"
+        >
+      </search>
+      <strong><a class="<button> <big>" href="/products/new">Ürün Ekle</a></strong>
+    </div>
+  </div>
+
+  <div id="product-table-container">
+    {{ include './product-table.vto' }}
+  </div>
+</main>
+
+{{ /layout }}

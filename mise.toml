@@ -9,4 +9,5 @@ DATABASE = "app.db"
 [tasks]
 dev = "mise watch -o restart run"
 run = "node src/main.ts"
-init-db = "sqlite3 {{ env.DATABASE }} < src/db/schema.sql"
+sqlite = "sqlite3 {{ env.DATABASE }}"
+init-db = "mise run sqlite < src/db/schema.sql"

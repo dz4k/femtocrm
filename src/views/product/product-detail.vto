@@ -1,0 +1,36 @@
+{{ layout 'layout.vto' }}
+
+{{ slot title }}{{ product.name }} &mdash; Ürün{{ /slot }}
+
+<main>
+  <div>
+    <div class="sticky" style="top: 6em;">
+      <h1>
+        <sub-title>Ürün<v-h>: </v-h></sub-title>
+        {{- product.name -}}
+      </h1>
+      
+      <dl class="table rows">
+        <div>
+          <dt>Fiyat</dt>
+          <dd>{{ product.price / 100 |> toFixed(2) }} {{ product.price_currency }}
+        </div>
+        <div>
+          <dt>Barkod</dt>
+          <dd>{{ product.barcode }}
+        </div>
+      </dl>
+      
+      <ul role="list" class="flex-column list-of-links">
+        <li>
+          <a href="/products/{{ product.refid }}/edit">
+            {{ 'pencil' |> icon |> safe }}
+            Düzenle
+          </a>
+        </li>
+      </ul>
+    </div>
+  </div>
+</main>
+
+{{ /layout }}

@@ -47,7 +47,7 @@ export const createForm = (req: Request, res: Response) => {
 }
 
 export const post = (req: Request, res: Response) => {
-  const customer = db.prepare(/* sql */ `
+  const customer = db.prepare<{}, { id: number }>(/* sql */ `
     SELECT
       id, refid, name
     FROM customers
@@ -57,7 +57,6 @@ export const post = (req: Request, res: Response) => {
   if (!customer) {
     return res.status(404)
   }
-  console.log(customer)
 
   const validation = conversationSchema.safeParse(req.body)
   if (!validation.success) {
@@ -67,7 +66,7 @@ export const post = (req: Request, res: Response) => {
   
   const conversation = validation.data
   
-  const { refid } = db.prepare(/* sql */`
+  const { refid } = db.prepare<{}, { refid: string }>(/* sql */`
     INSERT INTO conversations (
       refid,
       customer_id,
@@ -82,7 +81,7 @@ export const post = (req: Request, res: Response) => {
     occurred_at: conversation.occurred_at.toISOString().slice(0, 10),
     customer_id: customer.id,
     refid: crypto.randomUUID(),
-  })
+  })!
   
   return res.redirect(303, `/conversations/${refid}`)
 }
@@ -105,14 +104,14 @@ export const update = (req: Request, res: Response) => {
     return res.render('conversation/conversation-form.vto', { mode: 'update', error: validation.error })
   }
 
-  const { refid } = db.prepare(/* sql */`
+  const { refid } = db.prepare<{}, { refid: string }>(/* sql */`
     UPDATE conversations
     SET
       updated_at = datetime('now'),
       @occurred_at = occurred_at, @notes = notes, @medium = medium
     WHERE refid = @refid
     RETURNING *;
-  `).get({ ...validation.data, refid: req.params.id })
+  `).get({ ...validation.data, refid: req.params.id })!
   
   return res.redirect(303, `/conversations/${refid}`)
 }

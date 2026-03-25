@@ -1,0 +1,50 @@
+{{ layout 'layout.vto' }}
+
+<main>
+  <h1>
+    {{ mode === 'create' ? 'Ürün Ekle' : 'Ürünü Düzenle' }}
+  </h1>
+  
+  {{ if error }}
+    <div class="box bad">{{ error }}</div>
+  {{ /if }}
+  
+  <form
+    class="flex-column"
+    method="POST"
+    {{ if mode === 'create' }}
+      action="/products"
+    {{ else }}
+      action="/products/{{ product.refid }}/edit"
+    {{ /if }}
+  >
+    <div>
+      <label for="product.name">Ad*</label>
+      <input type="text" id="product.name" name="name" value="{{ product?.name }}" required>
+    </div>
+    
+    <div>
+      <label for="product.price">Fiyat (₺)*</label>
+      <input type="number" id="product.price" name="price"
+        step=".01" min="0"
+        value="{{ product?.price / 100 |> toFixed(2) }}"
+        required>
+    </div>
+    
+    <div>
+      <label for="product.barcode">Barkod &numero;</label>
+      <input type="number" id="product.barcode" name="barcode"
+        pattern="^\d+$"
+        value="{{ product?.barcode }}"
+        required>
+    </div>
+    
+    <p>
+      <strong>
+        <button type="submit">Kaydet</button>
+      </strong>
+    </p>
+  </form>
+</main>
+
+{{ /layout }}

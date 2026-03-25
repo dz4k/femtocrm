@@ -21,6 +21,7 @@ app.use(
 import * as auth from "./auth/auth-routes.ts";
 import * as customers from "./customer/customer-routes.ts";
 import * as conversations from "./events/conversation/conversation-routes.ts";
+import * as products from "./products/product-routes.ts";
 
 app.use(auth.middleware)
 
@@ -48,6 +49,15 @@ app.get("/conversations/:id", auth.requireLogin, conversations.getDetail)
 app.get("/conversations/:id/edit", auth.requireLogin, conversations.updateForm)
 app.put("/conversations/:id", auth.requireLogin, conversations.update)
 app.post("/conversations/:id/edit", auth.requireLogin, conversations.update)
+
+app.get("/", auth.requireLogin, products.get)
+app.get("/products", auth.requireLogin, products.get)
+app.get("/products/new", auth.requireLogin, products.createForm)
+app.post("/products", auth.requireLogin, products.post)
+app.get("/products/:id", auth.requireLogin, products.getDetail)
+app.get("/products/:id/edit", auth.requireLogin, products.updateForm)
+app.put("/products/:id", auth.requireLogin, products.update)
+app.post("/products/:id/edit", auth.requireLogin, products.update)
 
 if (import.meta.main) {
   const port = Number(process.env.PORT ?? 5000);

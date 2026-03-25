@@ -75,7 +75,7 @@ export const post = (req: Request, res: Response) => {
   
   const customer = validation.data
   
-  const { refid } = db.prepare(/* sql */`
+  const { refid } = db.prepare<{}, { refid: string }>(/* sql */`
     INSERT INTO customers (
       refid,
       name,
@@ -87,7 +87,7 @@ export const post = (req: Request, res: Response) => {
       @adr1, @adr2, @district, @locality, @region, @postcode, @country,
       @email, @tel
     ) RETURNING *;
-  `).get({ ...customer, refid: crypto.randomUUID() })
+  `).get({ ...customer, refid: crypto.randomUUID() })!
   
   return res.redirect(303, `/customers/${refid}`)
 }
@@ -112,7 +112,7 @@ export const update = (req: Request, res: Response) => {
     return res.render('customer/customer-form.vto', { mode: 'update', error: validation.error })
   }
 
-  const { refid } = db.prepare(/* sql */`
+  const { refid } = db.prepare<{}, { refid: string }>(/* sql */`
     UPDATE customers
     SET
       updated_at = datetime('now'),
@@ -122,7 +122,7 @@ export const update = (req: Request, res: Response) => {
       email = @email, tel = @tel
     WHERE refid = @refid
     RETURNING *;
-  `).get({ ...validation.data, refid: req.params.id })
+  `).get({ ...validation.data, refid: req.params.id })!
   
   return res.redirect(303, `/customers/${refid}`)
 }

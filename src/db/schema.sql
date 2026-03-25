@@ -40,6 +40,18 @@ create table if not exists conversations (
   
   occurred_at text  not null  default current_timestamp,
   notes       text,
-  medium      text
-    check (medium in ("tel", "face-to-face", "message"))
-)
+  medium      text,
+  check (medium in ("tel", "face-to-face", "message"))
+);
+
+create table if not exists products (
+  id          integer primary key,
+  refid       text    not null unique,
+  created_at  text    default current_timestamp,
+  updated_at  text,
+  
+  name            text    not null,
+  price           integer not null,
+  price_currency  text    not null default ('TRY'),
+  barcode         text
+);
