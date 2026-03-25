@@ -26,10 +26,14 @@ export const get = (req: Request, res: Response) => {
       adr1, adr2, district, locality, region, postcode, country,
       email, tel
     FROM customers c
+    WHERE name like ?
     ORDER BY c.name DESC;
-  `).all()
+  `).all(req.query.q ? `%${req.query.q}%` : '%')
   
-  return res.render('customer/customer-master.vto', { customers })
+  const template = req.headers['hx-request']
+    ? 'customer/customer-table.vto'
+    : 'customer/customer-master.vto'
+  return res.render(template, { customers })
 }
 
 export const getDetail = (req: Request, res: Response) => {

@@ -3,51 +3,27 @@
 <main class="width:100% padding-inline">
   <h1>Müşteriler</h1>
   
-  {{ if customers.length }}
-    <div class="flex-row justify-content:space-between">
-      <span>{{ customers.length }} müşteri</span>
-      <div>
-        <strong><a class="<button>" href="/customers/new">Müşteri Ekle</a></strong>
-      </div>
+  <div class="flex-row justify-content:space-between">
+    <span>{{ customers.length }} müşteri</span>
+    <div class="tool-bar">
+      <search aria-label="Müşteri ara">
+        <input
+          type="search"
+          placeholder="Müşteri ara"
+          hx-get=""
+          hx-trigger="input delay:.2s"
+          hx-target="#customer-table-container"
+          hx-swap="innerHTML"
+          name="q"
+        >
+      </search>
+      <strong><a class="<button> <big>" href="/customers/new">Müşteri Ekle</a></strong>
     </div>
-    <table class="width:100%">
-      <thead>
-        <tr>
-          <th data-col="name">Ad
-          <th data-col="tel">Telefon
-          <th data-col="email">Eposta
-          <th data-col="adr">Adres
-        </tr>
-      </thead>
-      <tbody>
-        {{ for customer of customers }}
-          <tr>
-            <td data-col="name">
-              <a href="/customers/{{ customer.refid }}">
-                {{ customer.name }}
-              </a>
-            </td>
-            <td data-col="tel">
-              {{ customer.tel ?? "" }}
-            </td>
-            <td data-col="email">
-              {{ customer.email ?? "" }}
-            </td>
-            <td data-col="adr">
-              {{ include 'util/address.vto' { adr: customer, breaks: false } }}
-            </td>
-          </tr>
-        {{ /for }}
-      </tbody>
-    </table>
-  {{ else }}
-    <div class="text-align:center">
-      <p class="<big> italic">
-        Hiç müşteri kaydı yok.
-      </p>
-      <p><strong><a class="<button>" href="/customers/new">Müşteri Ekle</a></strong></p>
-    </div>
-  {{ /if }}
+  </div>
+
+  <div id="customer-table-container">
+    {{ include './customer-table.vto' }}
+  </div>
 </main>
 
 {{ /layout }}

@@ -24,8 +24,6 @@ import * as conversations from "./events/conversation/conversation-routes.ts";
 
 app.use(auth.middleware)
 
-app.get("/", (req, res) => res.render('index.vto'));
-
 app.get("/login", auth.get);
 app.post("/login", auth.post);
 app.post("/logout", auth.logout);
@@ -33,6 +31,7 @@ app.post("/logout", auth.logout);
 app.get("/me/set-password", auth.setPasswordPage);
 app.post("/me/set-password", auth.setPassword);
 
+app.get("/", auth.requireLogin, customers.get)
 app.get("/customers", auth.requireLogin, customers.get)
 app.get("/customers/new", auth.requireLogin, customers.createForm)
 app.post("/customers", auth.requireLogin, customers.post)
