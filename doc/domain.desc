@@ -1,0 +1,12 @@
+entity Customer {
+  extends HCard
+  property contact_person HCard*
+}
+
+entity Sale {
+  ref buyer Customer
+  property line_items {
+    
+  }
+  ref products Product*
+}

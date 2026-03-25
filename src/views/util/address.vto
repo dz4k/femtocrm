@@ -1,0 +1,8 @@
+{{ set br = breaks === false ? ", " : "<br>" }}
+
+{{ adr.district }}{{ br |> safe }}
+{{ adr.adr1 }}{{ br |> safe }}
+{{ if adr.adr2 }}{{ adr.adr2 }}{{ br |> safe }}{{ /if }}
+{{ adr.locality }} / {{ adr.region }}{{ br |> safe }}
+{{ adr.postcode }}
+{{ if showCountry }}{{ br |> safe }}{{ adr.country }}{{ /if }}

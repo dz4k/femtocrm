@@ -1,0 +1,24 @@
+<article class="flex-column crowded">
+  <div class="meta <small>">
+    {{ if showType }}
+      {{ 'messages-square' |> icon |> safe }}
+      Görüşme &middot;
+    {{ /if }}
+    <time datetime="{{ conversation.occurred_at }}">
+      {{- conversation.occurred_at |> ago({ addSuffix: true }) -}}
+    </time>
+    {{ if conversation.medium }}
+      &middot;
+      <data value="{{ conversation.medium }}">
+        {{ {
+          'tel': 'Telefon',
+          'face-to-face': 'Yüz yüze',
+          'message': 'Mesajlaşma',
+        }[conversation.medium] }}
+      </data>
+    {{ /if }}
+  </div>
+  <div class="notes dense">
+    {{ conversation.notes |> safe }}
+  </div>
+</article>

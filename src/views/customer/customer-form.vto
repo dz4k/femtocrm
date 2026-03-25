@@ -1,0 +1,87 @@
+{{ layout 'layout.vto' }}
+
+<main>
+  <h1>
+    {{ mode === 'create' ? 'Müşteri Ekle' : 'Müşteriyi Düzenle' }}
+  </h1>
+  
+  {{ if error }}
+    <div class="box bad">{{ error }}</div>
+  {{ /if }}
+  
+  <form
+    class="flex-row"
+    method="POST"
+    {{ if mode === 'create' }}
+      action="/customers"
+    {{ else }}
+      action="/customers/{{ customer.refid }}/edit"
+    {{ /if }}
+  >
+    <div>
+      <label for="customer.name">Ad*</label>
+      <input type="text" id="customer.name" name="name" value="{{ customer?.name }}" required>
+    </div>
+    
+    <fieldset>
+      <legend>Adres</legend>
+
+      <div>
+        <label for="customer.district">Mahalle</label>
+        <input type="text" id="customer.district" name="district" value="{{ customer?.district }}">
+      </div>
+
+      <div>
+        <label for="customer.adr1">Satır 1</label>
+        <input type="text" id="customer.adr1" name="adr1" value="{{ customer?.adr1 }}">
+      </div>
+
+      <div>
+        <label for="customer.adr2">Satır 2</label>
+        <input type="text" id="customer.adr2" name="adr2" value="{{ customer?.adr2 }}">
+      </div>      
+
+      <div>
+        <label for="customer.locality">İlçe</label>
+        <input type="text" id="customer.locality" name="locality" value="{{ customer?.locality }}">
+      </div>
+
+      <div>
+        <label for="customer.region">İl</label>
+        <input type="text" id="customer.region" name="region" value="{{ customer?.region }}">
+      </div>
+
+      <div>
+        <label for="customer.postcode">Posta kodu</label>
+        <input type="text" id="customer.postcode" name="postcode" value="{{ customer?.postcode }}">
+      </div>
+
+      <div>
+        <label for="customer.country">Ülke</label>
+        <input type="text" id="customer.country" name="country" value="{{ mode === 'create' ? "Türkiye" : customer?.country }}">
+      </div>
+    </fieldset>
+    
+    <fieldset>
+      <legend>İletişim</legend>
+      
+      <div>
+        <label for="customer.email">Eposta</label>
+        <input type="email" id="customer.email" name="email" value="{{ customer?.email }}">
+      </div>
+
+      <div>
+        <label for="customer.tel">Telefon</label>
+        <input type="tel" id="customer.tel" name="tel" value="{{ customer?.tel }}">
+      </div>
+    </fieldset>
+    
+    <p>
+      <strong>
+        <button type="submit">Kaydet</button>
+      </strong>
+    </p>
+  </form>
+</main>
+
+{{ /layout }}

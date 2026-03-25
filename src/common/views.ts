@@ -1,0 +1,34 @@
+import vento from "ventojs";
+import { readFileSync } from 'node:fs'
+import path from "node:path";
+
+import { format } from "date-fns/format";
+import { formatDistanceToNow } from "date-fns/formatDistanceToNow";
+import { formatDistanceToNowStrict } from "date-fns/formatDistanceToNowStrict";
+import type { Locale } from "date-fns/locale"
+import { tr } from "date-fns/locale/tr"
+
+export const getIcon = (name: string) =>
+  readFileSync(`node_modules/lucide-static/icons/${name}.svg`, { encoding: 'utf-8' })
+
+export const vto = vento({
+  includes: path.join(import.meta.dirname, "../views/"),
+  autoescape: true,
+});
+
+vto.filters.icon = getIcon
+
+const defaultLocale = tr
+vto.filters.date = (date, fmt, { locale = defaultLocale, ...options } = {}) => format(date, fmt = "PPPppp", { locale, ...options })
+vto.filters.ago = (date, { locale = defaultLocale, ...options } = {}) => formatDistanceToNow(date, { locale, ...options })
+vto.filters.agoStrict = (date, { locale = defaultLocale, ...options } = {}) => formatDistanceToNowStrict(date, { locale, ...options })
+
+export default (
+  filePath: string,
+  options: object,
+  callback: (e: any, rendered?: string) => void
+) => vto
+    // @ts-expect-error 2345
+    .run(filePath, options)
+    .then(({ content }) => callback(null, content))
+    .catch((err) => callback(err))

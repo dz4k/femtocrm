@@ -1,0 +1,73 @@
+{{ layout 'layout.vto' }}
+
+{{ slot title }}{{ customer.name }} &mdash; Müşteri{{ /slot }}
+
+<main class="width:100% padding-inline layout-grid" style="grid: 1fr / 1fr 1fr;">
+  <div>
+    <div class="sticky" style="top: 6em;">
+      <h1>
+        <sub-title>Müşteri<v-h>: </v-h></sub-title>
+        {{- customer.name -}}
+      </h1>
+      
+      <dl class="table rows">
+        <div>
+          <dt>Adres</dt>
+          <dd>{{ include 'util/address.vto' { adr: customer } }}</dd>
+        </div>
+        <div>
+          <dt>Telefon</dt>
+          <dd>{{ customer.tel }}</dd>
+        </div>
+        <div>
+          <dt>Eposta</dt>
+          <dd>{{ customer.email }}</dd>
+        </div>
+      </dl>
+      
+      <ul role="list" class="flex-column list-of-links">
+        <li>
+          <a href="/customers/{{ customer.refid }}/edit">
+            {{ 'pencil' |> icon |> safe }}
+            Düzenle
+          </a>
+        </li>
+      </ul>
+    </div>
+  </div>
+  
+  <section aria-labelledby="events.title">
+    <h2 id="events.title" class="vh">Kayıtlar</h2>
+    
+    <ul role="list" class="flex-row list-of-links padding-block-end border-block-end">
+      <li>
+        <a href="/customers/{{ customer.refid }}/conversations/new">
+          {{ 'messages-square' |> icon |> safe }}
+          Görüşme ekle
+        </a>
+      </li>
+      <li>
+        <a href="/customers/{{ customer.refid }}/sales/new">
+          {{ 'boxes' |> icon |> safe }}
+          Satış ekle
+        </a>
+      </li>
+      <li>
+        <a href="/customers/{{ customer.refid }}/payments/new">
+          {{ 'banknote-arrow-up' |> icon |> safe }}
+          Ödeme ekle
+        </a>
+      </li>
+    </ul>
+    
+    <div class="flex-column spacious">
+      {{ for event of events }}
+        {{ if event.event_type === 'conversation' }}
+          {{ include 'conversation/conversation.vto' { conversation: event, showType: true } }}
+        {{ /if }}
+      {{ /for }}
+    </div>
+  </section>
+</main>
+
+{{ /layout }}

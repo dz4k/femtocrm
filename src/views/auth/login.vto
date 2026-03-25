@@ -1,0 +1,23 @@
+{{ layout 'layout.vto' }}
+
+<main>
+  <h1>Giriş Yap</h1>
+  <form class="flex-column" method="POST">
+    {{ if error }}
+      <div class="bad box">
+        <p>{{ error }}</p>
+      </div>
+    {{ /if }}
+    <label class="flex-column crowded">
+      <span>Eposta</span>
+      <input type="email" name="email" required>
+    </label>
+    <label class="flex-column crowded">
+      <span>Şifre</span>
+      <input type="password" name="password" required>
+    </label>
+    <button>Giriş</button>
+  </form>
+</main>
+
+{{ /layout }}

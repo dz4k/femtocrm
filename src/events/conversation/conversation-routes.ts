@@ -1,0 +1,118 @@
+import type { NextFunction, Request, Response } from 'express'
+import { z } from 'zod'
+
+import { db } from '../../db/db.ts'
+
+const conversationSchema = z.object({
+  occurred_at: z.coerce.date(),
+  notes: z.string().optional(),
+  medium: z.enum(["tel", "face-to-face", "message"]).optional(),
+})
+
+export const get = (req: Request, res: Response) => {
+  const conversations = db.prepare(/* sql */ `
+    SELECT
+      id, refid, created_at,
+      occurred_at, notes, medium
+    FROM conversations co
+    ORDER BY co.occurred_at DESC;
+  `).all()
+  
+  return res.render('conversation/conversation-master.vto', { conversations })
+}
+
+export const getDetail = (req: Request, res: Response) => {
+  const conversation = db.prepare(/* sql */ `
+    SELECT
+      id, refid, created_at,
+      occurred_at, notes, medium
+    FROM conversations c
+    WHERE refid = ?;
+  `).get(req.params.id)
+  
+  return res.render('conversation/conversation-detail.vto', { conversation })
+}
+
+export const createForm = (req: Request, res: Response) => {
+  const customer = db.prepare(/* sql */ `
+    SELECT
+      id, refid, name
+    FROM customers
+    WHERE refid = ?;
+  `).get(req.params.customer_id)
+  return res.render('conversation/conversation-form.vto', {
+    mode: 'create',
+    customer,
+  })
+}
+
+export const post = (req: Request, res: Response) => {
+  const customer = db.prepare(/* sql */ `
+    SELECT
+      id, refid, name
+    FROM customers
+    WHERE refid = ?;
+  `).get(req.params.customer_id)
+
+  if (!customer) {
+    return res.status(404)
+  }
+  console.log(customer)
+
+  const validation = conversationSchema.safeParse(req.body)
+  if (!validation.success) {
+    res.status(400)
+    return res.render('conversation/conversation-form.vto', { mode: 'create', error: validation.error, customer })
+  }
+  
+  const conversation = validation.data
+  
+  const { refid } = db.prepare(/* sql */`
+    INSERT INTO conversations (
+      refid,
+      customer_id,
+      occurred_at, notes, medium
+    ) VALUES (
+      @refid,
+      @customer_id,
+      @occurred_at, @notes, @medium
+    ) RETURNING *;
+  `).get({
+    ...conversation,
+    occurred_at: conversation.occurred_at.toISOString().slice(0, 10),
+    customer_id: customer.id,
+    refid: crypto.randomUUID(),
+  })
+  
+  return res.redirect(303, `/conversations/${refid}`)
+}
+
+export const updateForm = (req: Request, res: Response) => {
+  const conversation = db.prepare(/* sql */ `
+    SELECT
+      id, refid, created_at,
+      occurred_at, notes, medium
+    FROM conversations c
+    WHERE refid = ?
+  `).get(req.params.id)
+  return res.render('conversation/conversation-form.vto', { mode: 'update', conversation })
+}
+
+export const update = (req: Request, res: Response) => {
+  const validation = conversationSchema.safeParse(req.body)
+  if (!validation.success) {
+    res.status(400)
+    return res.render('conversation/conversation-form.vto', { mode: 'update', error: validation.error })
+  }
+
+  const { refid } = db.prepare(/* sql */`
+    UPDATE conversations
+    SET
+      updated_at = datetime('now'),
+      @occurred_at = occurred_at, @notes = notes, @medium = medium
+    WHERE refid = @refid
+    RETURNING *;
+  `).get({ ...validation.data, refid: req.params.id })
+  
+  return res.redirect(303, `/conversations/${refid}`)
+}

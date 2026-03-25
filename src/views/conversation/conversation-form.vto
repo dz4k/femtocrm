@@ -1,0 +1,69 @@
+{{ layout 'layout.vto' }}
+
+<main>
+  <h1>
+    {{ mode === 'create' ? 'Görüşme Ekle' : 'Görüşmeyi Düzenle' }}
+  </h1>
+  
+  {{ if error }}
+    <div class="box bad">{{ error }}</div>
+  {{ /if }}
+  
+  <form
+    class="flex-column"
+    method="POST"
+    {{ if mode === 'create' }}
+      action="/customers/{{ customer.refid }}/conversations"
+    {{ else }}
+      action="/conversations/{{ conversation.refid }}/edit"
+    {{ /if }}
+  >
+    <div>
+      <label for="conversation.customer">Müşteri*</label>
+      <input type="text" id="conversation.customer"
+        value="{{ customer.name }}" readonly disabled>
+    </div>
+
+    <div>
+      <label for="conversation.occurred_at">Tarih*</label>
+      <input type="date" id="conversation.occurred_at" name="occurred_at"
+        value="{{ mode === 'create'
+                  ? new Date().toISOString().slice(0, 10)
+                  : conversation?.occurred_at }}"
+        required>
+    </div>
+    
+    <div role="radiogroup" aria-labelledby="conversation.medium.lbl">
+      <label for="conversation.medium.lbl">Ortam</label>
+      <div role="presentation" class="flex-row">
+        {{ for medium, name of {
+          'tel': 'Telefon',
+          'face-to-face': 'Yüz yüze',
+          'message': 'Mesajlaşma',
+        } }}
+          <label>
+            <input type="radio" name="medium" value="{{ medium }}"
+              {{ if medium === conversation?.medium }} checked {{ /if }}
+            >
+            {{ name }}
+          </label>
+        {{ /for }}
+      </div>
+    </div>
+    
+    <div>
+      <label for="conversation.notes">Notlar</label>
+      <textarea id="conversation.notes" name="notes">
+        {{- conversation?.notes -}}
+      </textarea>
+    </div>
+    
+    <p>
+      <strong>
+        <button type="submit">Kaydet</button>
+      </strong>
+    </p>
+  </form>
+</main>
+
+{{ /layout }}

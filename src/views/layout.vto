@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8" name="viewport" content="width=device-width">
+  <title>{{ default title }}femtoCRM{{ /default }}{{ title |> safe }}</title>
+  <link rel=stylesheet href=https://unpkg.com/missing.css@1.2.0>
+
+  <style>
+    .lucide { width: 1em; height: 1em; }
+    input:not([type]),
+    input:is([type="text"], [type="search"], [type="tel"], [type="url"],
+      [type="email"], [type="password"], [type="date"], [type="month"],
+      [type="week"], [type="time"], [type="datetime"], [type="datetime-local"],
+      [type="number"]),
+    select, textarea { width: 100%; }
+    main {
+      min-height: 80vh;
+    }
+    .layout-grid {
+      display: grid;
+      gap: var(--gap);
+      margin-block: var(--gap);
+      @media (max-width: 768px) {
+        display: flex;
+        flex-flow: column nowrap;
+      }
+    }
+  </style>
+
+  {{ default head }}{{ /default }}{{ head }}
+</head>
+
+<body>
+  <header class="navbar justify-content:space-between">
+
+    <nav class="flex-row">
+      <a href="/">femtoCRM</a>
+      <a href="/customers">{{ 'users' |> icon |> safe }} Müşteriler</a>
+      <a href="/products">{{ 'shelving-unit' |> icon |> safe }} Ürünler</a>
+    </nav>
+    
+    <div class="flex-row crowded">
+      <span class="flex-column packed align-items:end">
+        <span>{{ user.forename }}</span>
+        <small>{{ user.surname }}</small>
+      </span>
+      
+      <form method="POST" href="/logout" class="contents">
+        <button class="<a>">
+          {{ 'log-out' |> icon |> safe }}
+          <v-h>Çıkış yap</v-h>
+        </button>
+      </form>
+    </div>
+  </header>
+  
+  {{ content }}
+  
+  <footer>
+    <p>femtoCRM &copy; 2026 Deniz Akşimşek.</p>
+  </footer>
+</body>

@@ -1,0 +1,124 @@
+import type { NextFunction, Request, Response } from 'express'
+import { z } from 'zod'
+
+import { db } from '../db/db.ts'
+
+const customerSchema = z.object({
+  name: z.string(),
+
+  adr1: z.string().optional(),
+  adr2: z.string().optional(),
+  district: z.string().optional(),
+  locality: z.string().optional(),
+  region: z.string().optional(),
+  postcode: z.string().optional(),
+  country: z.string().optional(),
+
+  email: z.email().optional(),
+  tel: z.string().optional(),
+})
+
+export const get = (req: Request, res: Response) => {
+  const customers = db.prepare(/* sql */ `
+    SELECT
+      id, refid, created_at,
+      name,
+      adr1, adr2, district, locality, region, postcode, country,
+      email, tel
+    FROM customers c
+    ORDER BY c.name DESC;
+  `).all()
+  
+  return res.render('customer/customer-master.vto', { customers })
+}
+
+export const getDetail = (req: Request, res: Response) => {
+  const customer = db.prepare(/* sql */ `
+    SELECT
+      id, refid, created_at,
+      name,
+      adr1, adr2, district, locality, region, postcode, country,
+      email, tel
+    FROM customers c
+    WHERE refid = ?;
+  `).get(req.params.id)
+  
+  const events = db.prepare(/* sql */ `
+    SELECT
+      co.id, co.refid, co.customer_id,
+      co.occurred_at as sort_date, 'conversation' as event_type,
+      co.occurred_at, co.notes, co.medium
+    FROM conversations co
+    JOIN customers c on co.customer_id = c.id
+    WHERE c.refid = ?
+    -- UNION purchases, payments ...
+    ORDER BY sort_date DESC;
+  `).all(req.params.id)
+  
+  return res.render('customer/customer-detail.vto', { customer, events })
+}
+
+export const createForm = (req: Request, res: Response) => {
+  return res.render('customer/customer-form.vto', { mode: 'create' })
+}
+
+export const post = (req: Request, res: Response) => {
+  const validation = customerSchema.safeParse(req.body)
+  if (!validation.success) {
+    res.status(400)
+    return res.render('customer/customer-form.vto', { mode: 'create', error: validation.error })
+  }
+  
+  const customer = validation.data
+  
+  const { refid } = db.prepare(/* sql */`
+    INSERT INTO customers (
+      refid,
+      name,
+      adr1, adr2, district, locality, region, postcode, country,
+      email, tel
+    ) VALUES (
+      @refid,
+      @name,
+      @adr1, @adr2, @district, @locality, @region, @postcode, @country,
+      @email, @tel
+    ) RETURNING *;
+  `).get({ ...customer, refid: crypto.randomUUID() })
+  
+  return res.redirect(303, `/customers/${refid}`)
+}
+
+export const updateForm = (req: Request, res: Response) => {
+  const customer = db.prepare(/* sql */ `
+    SELECT
+      refid,
+      name,
+      adr1, adr2, district, locality, region, postcode, country,
+      email, tel
+    FROM customers c
+    WHERE refid = ?
+  `).get(req.params.id)
+  return res.render('customer/customer-form.vto', { mode: 'update', customer })
+}
+
+export const update = (req: Request, res: Response) => {
+  const validation = customerSchema.safeParse(req.body)
+  if (!validation.success) {
+    res.status(400)
+    return res.render('customer/customer-form.vto', { mode: 'update', error: validation.error })
+  }
+
+  const { refid } = db.prepare(/* sql */`
+    UPDATE customers
+    SET
+      updated_at = datetime('now'),
+      name = @name,
+      adr1 = @adr1, adr2 = @adr2, district = @district, locality = @locality,
+      region = @region, postcode = @postcode, country = @country,
+      email = @email, tel = @tel
+    WHERE refid = @refid
+    RETURNING *;
+  `).get({ ...validation.data, refid: req.params.id })
+  
+  return res.redirect(303, `/customers/${refid}`)
+}
