@@ -64,6 +64,10 @@
       {{ for event of events }}
         {{ if event.event_type === 'conversation' }}
           {{ include 'conversation/conversation.vto' { conversation: event, showType: true } }}
+        {{ else if event.event_type === 'payment' }}
+          {{ include 'payment/payment.vto' { payment: event, showType: true } }}
+        {{ else if event.event_type === 'sale' }}
+          {{ include 'sale/sale.vto' { sale: event, showType: true } }}
         {{ /if }}
       {{ /for }}
     </div>

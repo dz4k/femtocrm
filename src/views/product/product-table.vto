@@ -16,7 +16,7 @@
             </a>
           </td>
           <td data-col="price">
-            {{ product.price / 100 |> toFixed(2) }} {{ product.price_currency }}
+            {{ product.price |> money }} {{ product.price_currency }}
           </td>
           <td data-col="barcode">
             {{ product.barcode }}

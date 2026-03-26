@@ -27,7 +27,7 @@
       <label for="product.price">Fiyat (₺)*</label>
       <input type="number" id="product.price" name="price"
         step=".01" min="0"
-        value="{{ product?.price / 100 |> toFixed(2) }}"
+        value="{{ product?.price |> moneyInputValue }}"
         required>
     </div>
     
@@ -35,8 +35,7 @@
       <label for="product.barcode">Barkod &numero;</label>
       <input type="number" id="product.barcode" name="barcode"
         pattern="^\d+$"
-        value="{{ product?.barcode }}"
-        required>
+        value="{{ product?.barcode }}">
     </div>
     
     <p>

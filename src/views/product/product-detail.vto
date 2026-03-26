@@ -13,7 +13,7 @@
       <dl class="table rows">
         <div>
           <dt>Fiyat</dt>
-          <dd>{{ product.price / 100 |> toFixed(2) }} {{ product.price_currency }}
+          <dd>{{ product.price |> money }} {{ product.price_currency }}
         </div>
         <div>
           <dt>Barkod</dt>

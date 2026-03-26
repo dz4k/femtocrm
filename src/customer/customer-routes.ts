@@ -48,16 +48,12 @@ export const getDetail = (req: Request, res: Response) => {
   `).get(req.params.id)
   
   const events = db.prepare(/* sql */ `
-    SELECT
-      co.id, co.refid, co.customer_id,
-      co.occurred_at as sort_date, 'conversation' as event_type,
-      co.occurred_at, co.notes, co.medium
-    FROM conversations co
-    JOIN customers c on co.customer_id = c.id
-    WHERE c.refid = ?
-    -- UNION purchases, payments ...
+    SELECT *
+    FROM events e
+    JOIN customers c on e.customer_id = c.id
+    WHERE c.refid = @refid
     ORDER BY sort_date DESC;
-  `).all(req.params.id)
+  `).all({ refid: req.params.id })
   
   return res.render('customer/customer-detail.vto', { customer, events })
 }

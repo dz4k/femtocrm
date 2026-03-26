@@ -1,0 +1,85 @@
+{{ layout 'layout.vto' }}
+
+<main>
+  <h1>
+    {{ mode === 'create' ? 'Ödeme Ekle' : 'Ödemeyi Düzenle' }}
+  </h1>
+  
+  {{ if error }}
+    <div class="box bad">{{ error }}</div>
+  {{ /if }}
+  
+  <form
+    class="flex-column"
+    method="POST"
+    {{ if mode === 'create' }}
+      action="/customers/{{ customer.refid }}/payments"
+    {{ else }}
+      action="/payments/{{ payment.refid }}/edit"
+    {{ /if }}
+  >
+    <div>
+      <label for="payment.customer">Müşteri*</label>
+      <input type="text" id="payment.customer"
+        value="{{ customer.name }}" readonly disabled>
+    </div>
+
+    <div>
+      <label for="payment.received_at">Tarih*</label>
+      <input type="date" id="payment.received_at" name="received_at"
+        value="{{ mode === 'create'
+                  ? new Date().toISOString().slice(0, 10)
+                  : payment?.received_at }}"
+        required>
+    </div>
+    
+    <div>
+      <label for="payment.amount">Ödenen (₺)*</label>
+      <input type="number" id="payment.amount" name="amount"
+        step=".01" min="0"
+        value="{{ payment?.amount |> moneyInputValue }}"
+        required>
+    </div>
+    
+    <div>
+      <label for="product.ext_refid">Referans &numero;</label>
+      <input type="number" id="product.ext_refid" name="ext_refid"
+        pattern="^\d+$"
+        value="{{ product?.ext_refid }}">
+    </div>
+
+    <div role="radiogroup" aria-labelledby="payment.method.lbl">
+      <label for="payment.method.lbl">Yöntem</label>
+      <div role="presentation" class="flex-row">
+        {{ for method, name of {
+          'cash': 'Nakit',
+          'bank_transfer': 'Havale/EFT/FAST',
+          'card': 'Kart',
+          'cheque': 'Çek',
+        } }}
+          <label>
+            <input type="radio" name="method" value="{{ method }}"
+              {{ if method === payment?.method }} checked {{ /if }}
+            >
+            {{ name }}
+          </label>
+        {{ /for }}
+      </div>
+    </div>
+    
+    <div>
+      <label for="payment.notes">Notlar</label>
+      <textarea id="payment.notes" name="notes">
+        {{- payment?.notes -}}
+      </textarea>
+    </div>
+    
+    <p>
+      <strong>
+        <button type="submit">Kaydet</button>
+      </strong>
+    </p>
+  </form>
+</main>
+
+{{ /layout }}

@@ -1,0 +1,32 @@
+<article class="flex-column crowded">
+  <div class="meta <small>">
+    {{ if showType }}
+      {{ 'boxes' |> icon |> safe }}
+      Satış &middot;
+    {{ /if }}
+    <time datetime="{{ sale.sold_at }}">
+      {{- sale.sold_at |> ago({ addSuffix: true }) -}}
+    </time>
+    {{ if sale.ext_refid }}
+      &middot;
+      Referans &numero;
+      <data value="{{ sale.ext_refid }}">
+        {{ sale.ext_refid }}
+      </data>
+    {{ /if }}
+  </div>
+  <data class="big bold" value="{{ sale.currency }} {{ sale.total_amount |> moneyInputValue }}">
+    {{ sale.total_amount |> money }}
+    {{ sale.currency |> currency }}
+  </data>
+  
+  {{ include './line-items.vto' {
+      items: JSON.parse(sale.line_items),
+      total: sale.total_amount,
+      currency: sale.currency,
+    } }}
+  
+  <div class="notes dense">
+    {{ sale.notes |> safe }}
+  </div>
+</article>

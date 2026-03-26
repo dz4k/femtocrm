@@ -1,0 +1,42 @@
+<table class="width:100%">
+  <thead>
+    <tr>
+      <th id="th.name"       data-col="name">Ürün/Hizmet</th>
+      <th id="th.unit_price" data-col="unit_price">Birim Fiyat</th>
+      <th id="th.quantity"   data-col="quantity">Adet</th>
+      <th id="th.line_total" data-col="line_total">Toplam Fiyat</th>
+      <th id="th.notes"      data-col="notes">Not</th>
+    </tr>
+  </thead>
+  <tbody>
+    {{ for item of items }}
+      <tr>
+        <td data-col="name">
+          {{ if item.product_refid }}
+            <a href="/products/{{ item.product_refid }}">
+              {{ item.name }}
+            </a>
+          {{ else }}
+            {{ item.name }}
+          {{ /if }}
+        </td>
+        <td data-col="unit_price">
+          {{ item.unit_price |> money }} {{ item.currency ?? currency |> currency }}
+        </td>
+        <td data-col="quantity">
+          {{ item.quantity }}
+        </td>
+        <td data-col="line_total">
+          {{ item.line_total |> money }} {{ item.currency ?? currency |> currency }}
+        </td>
+        <td data-col="notes">
+          {{ item.notes }}
+        </td>
+      </tr>
+    {{ /for }}
+  </tbody>
+  <tfoot>
+    <td colspan="3"></td>
+    <td data-col="line_total">{{ total |> money }} {{ currency |> currency }}</td>
+  </tfoot>
+</table>

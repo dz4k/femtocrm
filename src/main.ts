@@ -21,6 +21,8 @@ app.use(
 import * as auth from "./auth/auth-routes.ts";
 import * as customers from "./customer/customer-routes.ts";
 import * as conversations from "./events/conversation/conversation-routes.ts";
+import * as payments from "./events/payment/payment-routes.ts";
+import * as sales from "./events/sale/sale-routes.ts";
 import * as products from "./products/product-routes.ts";
 
 app.use(auth.middleware)
@@ -49,6 +51,24 @@ app.get("/conversations/:id", auth.requireLogin, conversations.getDetail)
 app.get("/conversations/:id/edit", auth.requireLogin, conversations.updateForm)
 app.put("/conversations/:id", auth.requireLogin, conversations.update)
 app.post("/conversations/:id/edit", auth.requireLogin, conversations.update)
+
+app.get("/payments", auth.requireLogin, payments.get)
+app.get("/customers/:customer_id/payments", auth.requireLogin, payments.get)
+app.get("/customers/:customer_id/payments/new", auth.requireLogin, payments.createForm)
+app.post("/customers/:customer_id/payments", auth.requireLogin, payments.post)
+app.get("/payments/:id", auth.requireLogin, payments.getDetail)
+app.get("/payments/:id/edit", auth.requireLogin, payments.updateForm)
+app.put("/payments/:id", auth.requireLogin, payments.update)
+app.post("/payments/:id/edit", auth.requireLogin, payments.update)
+
+app.get("/sales", auth.requireLogin, sales.get)
+app.get("/customers/:customer_id/sales", auth.requireLogin, sales.get)
+app.get("/customers/:customer_id/sales/new", auth.requireLogin, sales.createForm)
+app.post("/customers/:customer_id/sales", auth.requireLogin, sales.post)
+app.get("/sales/:id", auth.requireLogin, sales.getDetail)
+app.get("/sales/:id/edit", auth.requireLogin, sales.updateForm)
+app.put("/sales/:id", auth.requireLogin, sales.update)
+app.post("/sales/:id/edit", auth.requireLogin, sales.update)
 
 app.get("/", auth.requireLogin, products.get)
 app.get("/products", auth.requireLogin, products.get)

@@ -1,0 +1,36 @@
+<article class="flex-column crowded">
+  <div class="meta <small>">
+    {{ if showType }}
+      {{ 'banknote-arrow-up' |> icon |> safe }}
+      Ödeme &middot;
+    {{ /if }}
+    <time datetime="{{ payment.received_at }}">
+      {{- payment.received_at |> ago({ addSuffix: true }) -}}
+    </time>
+    {{ if payment.method }}
+      &middot;
+      <data value="{{ payment.method }}">
+        {{ {
+          'cash': 'Nakit',
+          'bank_transfer': 'Havale/EFT/FAST',
+          'card': 'Kart',
+          'cheque': 'Çek',
+        }[payment.method] }}
+      </data>
+    {{ /if }}
+    {{ if payment.ext_refid }}
+      &middot;
+      Referans &numero;
+      <data value="{{ payment.ext_refid }}">
+        {{ payment.ext_refid }}
+      </data>
+    {{ /if }}
+  </div>
+  <data class="big bold" value="{{ payment.currency }} {{ payment.amount |> moneyInputValue }}">
+    {{ payment.amount |> money }}
+    {{ payment.currency |> currency }}
+  </data>
+  <div class="notes dense">
+    {{ payment.notes |> safe }}
+  </div>
+</article>
