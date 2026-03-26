@@ -48,7 +48,7 @@ export const getDetail = (req: Request, res: Response) => {
   `).get(req.params.id)
   
   const events = db.prepare(/* sql */ `
-    SELECT *
+    SELECT e.*
     FROM events e
     JOIN customers c on e.customer_id = c.id
     WHERE c.refid = @refid

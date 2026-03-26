@@ -26,9 +26,9 @@
 
     <div>
       <label for="conversation.occurred_at">Tarih*</label>
-      <input type="date" id="conversation.occurred_at" name="occurred_at"
+      <input type="datetime-local" id="conversation.occurred_at" name="occurred_at"
         value="{{ mode === 'create'
-                  ? new Date().toISOString().slice(0, 10)
+                  ? new Date().toISOString()
                   : conversation?.occurred_at }}"
         required>
     </div>

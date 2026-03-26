@@ -23,12 +23,14 @@ export const get = (req: Request, res: Response) => {
   const sales = db.prepare(/* sql */ `
     SELECT
       s.id, s.refid, s.created_at,
-      s.sold_at, s.total_amount, s.currency, s.notes, s.line_items
+      s.sold_at, s.total_amount, s.currency, s.notes, s.line_items,
+      cu.name as customer_name, cu.refid as customer_refid
     FROM sale_details s
-    ORDER BY s.received_at DESC;
+    JOIN customers cu ON s.customer_id = cu.id
+    ORDER BY s.sold_at DESC;
   `).all()
   
-  sales.forEach(sale => sale.line_items = JSON.parse(sale.line_items))
+  sales.forEach((sale: any) => sale.line_items = JSON.parse(sale.line_items))
   
   return res.render('sale/sale-master.vto', { sales })
 }
@@ -37,9 +39,11 @@ export const getDetail = (req: Request, res: Response) => {
   const sale = db.prepare(/* sql */ `
     SELECT
       s.id, s.refid, s.created_at,
-      s.sold_at, s.total_amount, s.currency, s.notes, s.line_items
+      s.sold_at, s.total_amount, s.currency, s.notes, s.line_items,
+      cu.name as customer_name, cu.refid as customer_refid
     FROM sale_details s
-    WHERE refid = ?;
+    LEFT JOIN customers cu ON s.customer_id = cu.id
+    WHERE s.refid = ?;
   `).get(req.params.id)
   
   return res.render('sale/sale-detail.vto', { sale })

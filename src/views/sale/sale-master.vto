@@ -1,0 +1,52 @@
+{{ layout 'layout.vto' }}
+
+<main class="width:100% padding-inline">
+  <h1>Satışlar</h1>
+  
+  <div class="flex-row justify-content:space-between">
+    <span>{{ sales.length }} satış</span>
+  </div>
+
+  {{ if sales.length }}
+    <table class="width:100% margin-block-start">
+      <thead>
+        <tr>
+          <th data-col="date">Tarih</th>
+          <th data-col="customer">Müşteri</th>
+          <th data-col="ref">Referans</th>
+          <th data-col="amount" class="text-align:end">Tutar</th>
+        </tr>
+      </thead>
+      <tbody>
+        {{ for sale of sales }}
+          <tr>
+            <td data-col="date">
+              <a href="/sales/{{ sale.refid }}">
+                <time datetime="{{ sale.sold_at }}">
+                  {{- sale.sold_at |> ago({ addSuffix: true }) -}}
+                </time>
+              </a>
+            </td>
+            <td data-col="customer">
+              <a href="/customers/{{ sale.customer_refid }}">{{ sale.customer_name }}</a>
+            </td>
+            <td data-col="ref">
+              {{ sale.ext_refid }}
+            </td>
+            <td data-col="amount" class="text-align:end">
+              {{ sale.total_amount |> money }} {{ sale.currency |> currency }}
+            </td>
+          </tr>
+        {{ /for }}
+      </tbody>
+    </table>
+  {{ else }}
+    <div class="text-align:center margin-block-start">
+      <p class="<big> italic">
+        Hiç satış kaydı yok.
+      </p>
+    </div>
+  {{ /if }}
+</main>
+
+{{ /layout }}

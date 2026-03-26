@@ -1,0 +1,76 @@
+{{ layout 'layout.vto' }}
+
+{{ slot title }}Satış Detayı{{ /slot }}
+
+<main>
+  <div>
+    <div class="sticky" style="top: 6em;">
+      <h1>
+        <sub-title>Satış<v-h>: </v-h></sub-title>
+        Detay
+      </h1>
+      
+      <dl class="table rows margin-block-end">
+        <div>
+          <dt>Tarih</dt>
+          <dd>
+            <time datetime="{{ sale.sold_at }}">
+              {{- sale.sold_at |> ago({ addSuffix: true }) -}}
+            </time>
+          </dd>
+        </div>
+        <div>
+          <dt>Müşteri</dt>
+          <dd>
+            <a href="/customers/{{ sale.customer_refid }}">{{ sale.customer_name }}</a>
+          </dd>
+        </div>
+        <div>
+          <dt>Tutar</dt>
+          <dd>
+            <data class="bold" value="{{ sale.currency }} {{ sale.total_amount |> moneyInputValue }}">
+              {{ sale.total_amount |> money }} {{ sale.currency |> currency }}
+            </data>
+          </dd>
+        </div>
+        {{ if sale.ext_refid }}
+        <div>
+          <dt>Referans</dt>
+          <dd>
+            <data value="{{ sale.ext_refid }}">
+              {{ sale.ext_refid }}
+            </data>
+          </dd>
+        </div>
+        {{ /if }}
+        {{ if sale.notes }}
+        <div>
+          <dt>Notlar</dt>
+          <dd class="notes dense">
+            {{ sale.notes |> safe }}
+          </dd>
+        </div>
+        {{ /if }}
+      </dl>
+      
+      <div class="margin-block-end">
+        {{ include './line-items.vto' {
+            items: JSON.parse(sale.line_items),
+            total: sale.total_amount,
+            currency: sale.currency,
+          } }}
+      </div>
+      
+      <ul role="list" class="flex-column list-of-links">
+        <li>
+          <a href="/sales/{{ sale.refid }}/edit">
+            {{ 'pencil' |> icon |> safe }}
+            Düzenle
+          </a>
+        </li>
+      </ul>
+    </div>
+  </div>
+</main>
+
+{{ /layout }}

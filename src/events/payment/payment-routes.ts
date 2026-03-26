@@ -14,9 +14,11 @@ const paymentSchema = z.object({
 export const get = (req: Request, res: Response) => {
   const payments = db.prepare(/* sql */ `
     SELECT
-      id, refid, created_at,
-      received_at, amount, method, ext_refid, notes
+      p.id, p.refid, p.created_at,
+      received_at, amount, method, ext_refid, notes,
+      cu.name as customer_name, cu.refid as customer_refid
     FROM payments p
+    JOIN customers cu ON p.customer_id = cu.id
     ORDER BY p.received_at DESC;
   `).all()
   
@@ -26,10 +28,12 @@ export const get = (req: Request, res: Response) => {
 export const getDetail = (req: Request, res: Response) => {
   const payment = db.prepare(/* sql */ `
     SELECT
-      id, refid, created_at,
-      received_at, amount, method, ext_refid, notes
+      p.id, p.refid, p.created_at,
+      received_at, amount, method, ext_refid, notes,
+      cu.name as customer_name, cu.refid as customer_refid
     FROM payments p
-    WHERE refid = ?;
+    JOIN customers cu ON p.customer_id = cu.id
+    WHERE p.refid = ?;
   `).get(req.params.id)
   
   return res.render('payment/payment-detail.vto', { payment })

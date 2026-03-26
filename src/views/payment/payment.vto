@@ -4,9 +4,11 @@
       {{ 'banknote-arrow-up' |> icon |> safe }}
       Ödeme &middot;
     {{ /if }}
-    <time datetime="{{ payment.received_at }}">
-      {{- payment.received_at |> ago({ addSuffix: true }) -}}
-    </time>
+    <a href="/payments/{{ payment.refid }}">
+      <time datetime="{{ payment.received_at }}">
+        {{- payment.received_at |> ago({ addSuffix: true }) -}}
+      </time
+    ></a>
     {{ if payment.method }}
       &middot;
       <data value="{{ payment.method }}">

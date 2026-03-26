@@ -12,9 +12,11 @@ const conversationSchema = z.object({
 export const get = (req: Request, res: Response) => {
   const conversations = db.prepare(/* sql */ `
     SELECT
-      id, refid, created_at,
-      occurred_at, notes, medium
+      co.id, co.refid, co.created_at,
+      occurred_at, notes, medium,
+      cu.name as customer_name, cu.refid as customer_refid
     FROM conversations co
+    JOIN customers cu ON co.customer_id = cu.id
     ORDER BY co.occurred_at DESC;
   `).all()
   
@@ -24,10 +26,12 @@ export const get = (req: Request, res: Response) => {
 export const getDetail = (req: Request, res: Response) => {
   const conversation = db.prepare(/* sql */ `
     SELECT
-      id, refid, created_at,
-      occurred_at, notes, medium
+      c.id, c.refid, c.created_at,
+      occurred_at, notes, medium,
+      cu.name as customer_name, cu.refid as customer_refid
     FROM conversations c
-    WHERE refid = ?;
+    JOIN customers cu ON c.customer_id = cu.id
+    WHERE c.refid = ?;
   `).get(req.params.id)
   
   return res.render('conversation/conversation-detail.vto', { conversation })

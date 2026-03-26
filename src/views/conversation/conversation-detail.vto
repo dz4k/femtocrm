@@ -1,0 +1,64 @@
+{{ layout 'layout.vto' }}
+
+{{ slot title }}Görüşme Detayı{{ /slot }}
+
+<main>
+  <div>
+    <div class="sticky" style="top: 6em;">
+      <h1>
+        <sub-title>Görüşme<v-h>: </v-h></sub-title>
+        Detay
+      </h1>
+      
+      <dl class="table rows margin-block-end">
+        <div>
+          <dt>Tarih</dt>
+          <dd>
+            <time datetime="{{ conversation.occurred_at }}">
+              {{- conversation.occurred_at |> ago({ addSuffix: true }) -}}
+            </time>
+          </dd>
+        </div>
+        <div>
+          <dt>Müşteri</dt>
+          <dd>
+            <a href="/customers/{{ conversation.customer_refid }}">{{ conversation.customer_name }}</a>
+          </dd>
+        </div>
+        {{ if conversation.medium }}
+        <div>
+          <dt>Kanal</dt>
+          <dd>
+            <data value="{{ conversation.medium }}">
+              {{ {
+                'tel': 'Telefon',
+                'face-to-face': 'Yüz yüze',
+                'message': 'Mesajlaşma',
+              }[conversation.medium] }}
+            </data>
+          </dd>
+        </div>
+        {{ /if }}
+        {{ if conversation.notes }}
+        <div>
+          <dt>Notlar</dt>
+          <dd class="notes dense">
+            {{ conversation.notes |> safe }}
+          </dd>
+        </div>
+        {{ /if }}
+      </dl>
+      
+      <ul role="list" class="flex-column list-of-links">
+        <li>
+          <a href="/conversations/{{ conversation.refid }}/edit">
+            {{ 'pencil' |> icon |> safe }}
+            Düzenle
+          </a>
+        </li>
+      </ul>
+    </div>
+  </div>
+</main>
+
+{{ /layout }}

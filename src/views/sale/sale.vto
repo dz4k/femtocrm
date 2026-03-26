@@ -4,9 +4,11 @@
       {{ 'boxes' |> icon |> safe }}
       Satış &middot;
     {{ /if }}
-    <time datetime="{{ sale.sold_at }}">
-      {{- sale.sold_at |> ago({ addSuffix: true }) -}}
-    </time>
+    <a href="/sales/{{ sale.refid }}">
+      <time datetime="{{ sale.sold_at }}">
+        {{- sale.sold_at |> ago({ addSuffix: true }) -}}
+      </time
+    ></a>
     {{ if sale.ext_refid }}
       &middot;
       Referans &numero;

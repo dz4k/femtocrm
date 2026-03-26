@@ -26,9 +26,9 @@
 
     <div>
       <label for="payment.received_at">Tarih*</label>
-      <input type="date" id="payment.received_at" name="received_at"
+      <input type="datetime-local" id="payment.received_at" name="received_at"
         value="{{ mode === 'create'
-                  ? new Date().toISOString().slice(0, 10)
+                  ? new Date().toISOString()
                   : payment?.received_at }}"
         required>
     </div>

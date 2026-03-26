@@ -26,9 +26,9 @@
 
     <div>
       <label for="sale.sold_at">Tarih*</label>
-      <input type="date" id="sale.sold_at" name="sold_at"
+      <input type="datetime-local" id="sale.sold_at" name="sold_at"
         value="{{ mode === 'create'
-                  ? new Date().toISOString().slice(0, 10)
+                  ? new Date().toISOString()
                   : sale?.received_at }}"
         required>
     </div>
