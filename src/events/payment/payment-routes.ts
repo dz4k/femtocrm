@@ -95,12 +95,15 @@ export const post = (req: Request, res: Response) => {
 export const updateForm = (req: Request, res: Response) => {
   const payment = db.prepare(/* sql */ `
     SELECT
-      id, refid, created_at,
+      id, refid, created_at, customer_id,
       received_at, amount, method, ext_refid, notes
     FROM payments c
     WHERE refid = ?
   `).get(req.params.id)
-  return res.render('payment/payment-form.vto', { mode: 'update', payment })
+  const customer = db.prepare<{}, { id: number }>(/* sql */ `
+    SELECT id, refid, name FROM customers WHERE id = ?;
+  `).get(payment.customer_id)
+  return res.render('payment/payment-form.vto', { mode: 'update', customer, payment })
 }
 
 export const update = (req: Request, res: Response) => {
@@ -118,7 +121,7 @@ export const update = (req: Request, res: Response) => {
       ext_refid = @ext_refid, notes = @notes
     WHERE refid = @refid
     RETURNING *;
-  `).get({ ...validation.data, refid: req.params.id })!
+  `).get({ ...validation.data, received_at: validation.data.received_at.toISOString(), refid: req.params.id })!
   
   return res.redirect(303, `/payments/${refid}`)
 }

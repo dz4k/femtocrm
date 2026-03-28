@@ -6,7 +6,7 @@
     {{ /if }}
     <a href="/payments/{{ payment.refid }}">
       <time datetime="{{ payment.received_at }}">
-        {{- payment.received_at |> ago({ addSuffix: true }) -}}
+        {{- payment.received_at |> date -}}
       </time
     ></a>
     {{ if payment.method }}

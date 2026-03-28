@@ -123,7 +123,7 @@ create view if not exists sale_details as
 create view if not exists events as
   select
     co.id, co.refid, co.customer_id,
-    co.occurred_at as sort_date, 'conversation' as event_type,
+    co.occurred_at as sort_date, 'conversation' as event_type, 0 as amount,
     co.occurred_at, co.medium,
     null as received_at, null as amount, null as ext_refid, null as method,
     null as sold_at, null as total_amount, null as line_items,
@@ -132,7 +132,7 @@ create view if not exists events as
 union all
   select
     p.id, p.refid, p.customer_id,
-    p.received_at as sort_date, 'payment' as event_type,
+    p.received_at as sort_date, 'payment' as event_type, p.amount as amount,
     null as occurred_at, null as medium,
     p.received_at, p.amount, p.ext_refid, p.method,
     null as sold_at, null as total_amount, null as line_items,
@@ -141,7 +141,7 @@ union all
 union all
   select
     sd.id, sd.refid, sd.customer_id,
-    sd.sold_at as sort_date, 'sale' as event_type,
+    sd.sold_at as sort_date, 'sale' as event_type, -sd.total_amount as amount,
     null as occurred_at, null as medium,
     null as received_at, null as amount, null as ext_refid, null as method,
     sd.sold_at, sd.total_amount, sd.line_items,

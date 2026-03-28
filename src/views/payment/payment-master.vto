@@ -13,9 +13,9 @@
         <tr>
           <th data-col="date">Tarih</th>
           <th data-col="customer">Müşteri</th>
+          <th data-col="amount" class="text-align:end">Tutar</th>
           <th data-col="method">Yöntem</th>
           <th data-col="ref">Referans</th>
-          <th data-col="amount" class="text-align:end">Tutar</th>
         </tr>
       </thead>
       <tbody>
@@ -24,12 +24,15 @@
             <td data-col="date">
               <a href="/payments/{{ payment.refid }}">
                 <time datetime="{{ payment.received_at }}">
-                  {{- payment.received_at |> ago({ addSuffix: true }) -}}
+                  {{- payment.received_at |> date -}}
                 </time>
               </a>
             </td>
             <td data-col="customer">
               <a href="/customers/{{ payment.customer_refid }}">{{ payment.customer_name }}</a>
+            </td>
+            <td data-col="amount" class="text-align:end">
+              {{ payment.amount |> money }} {{ payment.currency |> currency }}
             </td>
             <td data-col="method">
               {{ if payment.method }}
@@ -43,9 +46,6 @@
             </td>
             <td data-col="ref">
               {{ payment.ext_refid }}
-            </td>
-            <td data-col="amount" class="text-align:end">
-              {{ payment.amount |> money }} {{ payment.currency |> currency }}
             </td>
           </tr>
         {{ /for }}

@@ -2,22 +2,8 @@ import type { NextFunction, Request, Response } from 'express'
 import { z } from 'zod'
 
 import { db } from '../../db/db.ts'
-
-const saleItemSchema = z.object({
-  name: z.string(),
-  product_refid: z.coerce.number().int().nullable().default(null),
-  quantity: z.coerce.number().int(),
-  unit_price: z.coerce.number().transform(it => Math.round(it * 100)),
-  line_total: z.coerce.number().transform(it => Math.round(it * 100)).optional(),
-  notes: z.string().optional(),
-})
-
-const saleSchema = z.object({
-  sold_at: z.coerce.date(),
-  total_amount: z.coerce.number().transform(it => Math.round(it * 100)).optional(),
-  notes: z.string().optional(),
-  line_items: z.array(saleItemSchema).nonempty(),
-})
+import { saleSchema } from './sale-schema.ts'
+import { insertItem } from './sale-repository.ts'
 
 export const get = (req: Request, res: Response) => {
   const sales = db.prepare(/* sql */ `
@@ -103,19 +89,8 @@ export const post = (req: Request, res: Response) => {
       refid: crypto.randomUUID(),
     })!)
 
-    const insertItem = db.prepare(/* sql */ `
-      INSERT INTO sale_items (
-        sale_id,
-        product_id,
-        name, quantity, unit_price, line_total, notes
-      ) VALUES (
-        @sale_id,
-        (select id from products where refid = @product_refid limit 1),
-        @name, @quantity, @unit_price, @line_total, @notes
-      )
-    `)
     for (const item of sale.line_items) {
-      insertItem.run({ ...item, sale_id: id })
+      insertItem(db, { ...item, sale_id: id })
     }
   })()
   
@@ -125,12 +100,22 @@ export const post = (req: Request, res: Response) => {
 export const updateForm = (req: Request, res: Response) => {
   const sale = db.prepare(/* sql */ `
     SELECT
-      id, refid, created_at,
-      received_at, amount, method, ext_refid, notes
-    FROM sales c
-    WHERE refid = ?
+      s.id, s.refid, s.created_at,
+      s.customer_id,
+      s.sold_at, s.total_amount, s.currency, s.notes, s.line_items
+    FROM sale_details s
+    WHERE s.refid = ?;
   `).get(req.params.id)
-  return res.render('sale/sale-form.vto', { mode: 'update', sale })
+  sale.line_items = JSON.parse(sale.line_items)
+
+  const customer = db.prepare(/* sql */ `
+    SELECT
+      id, refid, name
+    FROM customers
+    WHERE id = ?;
+  `).get(sale.customer_id)
+
+  return res.render('sale/sale-form.vto', { mode: 'update', sale, customer })
 }
 
 export const update = (req: Request, res: Response) => {
@@ -139,16 +124,31 @@ export const update = (req: Request, res: Response) => {
     res.status(400)
     return res.render('sale/sale-form.vto', { mode: 'update', error: validation.error })
   }
+  
+  const sale = validation.data
+  computeTotals(sale)
 
-  const { refid } = db.prepare<{}, { refid: string }>(/* sql */`
-    UPDATE sales
-    SET
-      updated_at = datetime('now'),
-      received_at = @received_at, amount = @amount, method = @method,
-      ext_refid = @ext_refid, notes = @notes
-    WHERE refid = @refid
-    RETURNING *;
-  `).get({ ...validation.data, refid: req.params.id })!
+  let id, refid
+  db.transaction(() => {
+    ({ id, refid } = db.prepare<{}, { id: number, refid: string }>(/* sql */`
+      UPDATE sales
+      SET
+        updated_at = datetime('now'),
+        sold_at = @sold_at, total_amount = @total_amount, currency = @currency, notes = @notes
+      WHERE refid = @refid
+      RETURNING *;
+    `).get({
+      ...validation.data,
+      sold_at: validation.data.sold_at.toISOString(),
+      refid: req.params.id,
+    })!)
+    db.prepare(/* sql */ `
+      DELETE FROM sale_items WHERE sale_id = ?
+    `).run(id)
+    for (const item of validation.data.line_items) {
+      insertItem(db, { ...item, sale_id: id })
+    }
+  })()
   
   return res.redirect(303, `/sales/${refid}`)
 }

@@ -13,8 +13,8 @@
         <tr>
           <th data-col="date">Tarih</th>
           <th data-col="customer">Müşteri</th>
-          <th data-col="ref">Referans</th>
           <th data-col="amount" class="text-align:end">Tutar</th>
+          <th data-col="ref">Referans</th>
         </tr>
       </thead>
       <tbody>
@@ -23,18 +23,18 @@
             <td data-col="date">
               <a href="/sales/{{ sale.refid }}">
                 <time datetime="{{ sale.sold_at }}">
-                  {{- sale.sold_at |> ago({ addSuffix: true }) -}}
+                  {{- sale.sold_at |> date -}}
                 </time>
               </a>
             </td>
             <td data-col="customer">
               <a href="/customers/{{ sale.customer_refid }}">{{ sale.customer_name }}</a>
             </td>
-            <td data-col="ref">
-              {{ sale.ext_refid }}
-            </td>
             <td data-col="amount" class="text-align:end">
               {{ sale.total_amount |> money }} {{ sale.currency |> currency }}
+            </td>
+            <td data-col="ref">
+              {{ sale.ext_refid }}
             </td>
           </tr>
         {{ /for }}

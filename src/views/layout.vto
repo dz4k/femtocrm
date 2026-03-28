@@ -2,9 +2,20 @@
 <html lang="tr">
 <head>
   <meta charset="utf-8" name="viewport" content="width=device-width">
+  <link rel="shortcut icon" href="/favicon.svg" type="image/svg+xml">
   <title>{{ default title }}femtoCRM{{ /default }}{{ title |> safe }}</title>
   <link rel=stylesheet href=https://unpkg.com/missing.css@1.2.0>
-  <script src="https://cdn.jsdelivr.net/npm/htmx.org@2.0.8/dist/htmx.min.js"></script>
+  
+  {{ for library of libraries ?? [] }}
+    {{ if library === 'htmx' }}
+      <script src="https://cdn.jsdelivr.net/npm/htmx.org@2.0.8/dist/htmx.min.js"></script>
+    {{ else if library === 'petite-vue' }}
+      <script type="module">
+        import { createApp } from "https://unpkg.com/petite-vue?module"
+        createApp({ $delimiters: ['[[', ']]'] }).mount()
+      </script>
+    {{ /if }}
+  {{ /for }}
 
   <style>
     .lucide { width: 1em; height: 1em; }
@@ -26,6 +37,8 @@
         flex-flow: column nowrap;
       }
     }
+    .text-align\:end { text-align:end }
+    tr.padding-block { >td, th { padding-block: var(--gap) } }
   </style>
 
   {{ default head }}{{ /default }}{{ head }}
@@ -36,23 +49,28 @@
 
     <nav class="flex-row">
       <a href="/">femtoCRM</a>
-      <a href="/customers">{{ 'users' |> icon |> safe }} Müşteriler</a>
-      <a href="/products">{{ 'shelving-unit' |> icon |> safe }} Ürünler</a>
+      {{ if user }}
+        <a href="/customers">{{ 'users' |> icon |> safe }} Müşteriler</a>
+        <a href="/products">{{ 'shelving-unit' |> icon |> safe }} Ürünler</a>
+        <a href="/register">{{ 'receipt-turkish-lira' |> icon |> safe }} İşlemler</a>
+      {{ /if }}
     </nav>
     
-    <div class="flex-row crowded">
-      <span class="flex-column packed align-items:end">
-        <span>{{ user.forename }}</span>
-        <small>{{ user.surname }}</small>
-      </span>
-      
-      <form method="POST" href="/logout" class="contents">
-        <button class="<a>">
-          {{ 'log-out' |> icon |> safe }}
-          <v-h>Çıkış yap</v-h>
-        </button>
-      </form>
-    </div>
+    {{ if user }}
+      <div class="flex-row crowded">
+        <span class="flex-column packed align-items:end">
+          <span>{{ user.forename }}</span>
+          <small>{{ user.surname }}</small>
+        </span>
+        
+        <form method="POST" href="/logout" class="contents">
+          <button class="<a>" title="Çıkış yap">
+            {{ 'log-out' |> icon |> safe }}
+            <v-h>Çıkış yap</v-h>
+          </button>
+        </form>
+      </div>
+    {{ /if }}
   </header>
   
   {{ content }}

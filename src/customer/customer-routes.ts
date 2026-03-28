@@ -48,14 +48,17 @@ export const getDetail = (req: Request, res: Response) => {
   `).get(req.params.id)
   
   const events = db.prepare(/* sql */ `
-    SELECT e.*
-    FROM events e
-    JOIN customers c on e.customer_id = c.id
-    WHERE c.refid = @refid
-    ORDER BY sort_date DESC;
+    WITH events_ AS (
+      SELECT e.*
+      FROM events e
+      JOIN customers c on e.customer_id = c.id
+      WHERE c.refid = @refid
+      ORDER BY sort_date DESC
+    ), balance AS (SELECT SUM(e.amount) as balance FROM events_ e)
+    SELECT events_.*, balance.balance FROM events_, balance;
   `).all({ refid: req.params.id })
   
-  return res.render('customer/customer-detail.vto', { customer, events })
+  return res.render('customer/customer-detail.vto', { customer, events, balance: events[0].balance })
 }
 
 export const createForm = (req: Request, res: Response) => {

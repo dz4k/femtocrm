@@ -15,7 +15,7 @@
           <dt>Tarih</dt>
           <dd>
             <time datetime="{{ payment.received_at }}">
-              {{- payment.received_at |> ago({ addSuffix: true }) -}}
+              {{- payment.received_at |> date -}}
             </time>
           </dd>
         </div>

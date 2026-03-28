@@ -6,7 +6,7 @@
     {{ /if }}
     <a href="/sales/{{ sale.refid }}">
       <time datetime="{{ sale.sold_at }}">
-        {{- sale.sold_at |> ago({ addSuffix: true }) -}}
+        {{- sale.sold_at |> date -}}
       </time
     ></a>
     {{ if sale.ext_refid }}

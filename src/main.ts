@@ -1,7 +1,7 @@
 import express from "express";
 import cookieSession from "cookie-session";
 
-import ventoEngine from './common/views.ts';
+import ventoEngine, { getIcon } from './common/views.ts';
 
 const app = express();
 
@@ -24,8 +24,12 @@ import * as conversations from "./events/conversation/conversation-routes.ts";
 import * as payments from "./events/payment/payment-routes.ts";
 import * as sales from "./events/sale/sale-routes.ts";
 import * as products from "./products/product-routes.ts";
+import * as register from "./events/register-routes.ts";
 
-app.use(auth.middleware)
+app.get("/favicon.svg", (req, res) =>
+  res.set('content-type', 'image/svg+xml').send(getIcon('arrow-right-left')));
+
+app.use(auth.middleware);
 
 app.get("/login", auth.get);
 app.post("/login", auth.post);
@@ -70,7 +74,6 @@ app.get("/sales/:id/edit", auth.requireLogin, sales.updateForm)
 app.put("/sales/:id", auth.requireLogin, sales.update)
 app.post("/sales/:id/edit", auth.requireLogin, sales.update)
 
-app.get("/", auth.requireLogin, products.get)
 app.get("/products", auth.requireLogin, products.get)
 app.get("/products/new", auth.requireLogin, products.createForm)
 app.post("/products", auth.requireLogin, products.post)
@@ -78,6 +81,8 @@ app.get("/products/:id", auth.requireLogin, products.getDetail)
 app.get("/products/:id/edit", auth.requireLogin, products.updateForm)
 app.put("/products/:id", auth.requireLogin, products.update)
 app.post("/products/:id/edit", auth.requireLogin, products.update)
+
+app.get("/register", auth.requireLogin, register.get)
 
 if (import.meta.main) {
   const port = Number(process.env.PORT ?? 5000);

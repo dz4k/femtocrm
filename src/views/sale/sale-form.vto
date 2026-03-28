@@ -1,4 +1,4 @@
-{{ layout 'layout.vto' }}
+{{ layout 'layout.vto' { libraries: ['petite-vue'] } }}
 
 <main>
   <h1>
@@ -27,9 +27,7 @@
     <div>
       <label for="sale.sold_at">Tarih*</label>
       <input type="datetime-local" id="sale.sold_at" name="sold_at"
-        value="{{ mode === 'create'
-                  ? new Date().toISOString()
-                  : sale?.received_at }}"
+        value="{{ mode === 'create' ? new Date() : sale?.sold_at |> date("yyyy-MM-dd'T'hh:mm") }}"
         required>
     </div>
     
@@ -46,20 +44,32 @@
             <th id="th.actions"    data-col="actions">{{ 'ellipsis' |> icon |> safe }}<v-h>Eylemler</v-h></th>
           </tr>
         </thead>
-        <tbody>
-          {{ for i, item of sale?.line_items ?? [{}] }}
-            <tr>
-              <td>{{ i + 1 }}</td>
+        <tbody v-scope="{{
+            {
+              lineItems: (sale?.line_items ?? [])
+                .concat([{}])
+                .map(item => ({
+                  name: item.name ?? '',
+                  quantity: item.quantity,
+                  notes: item.notes,
+                  unitPrice: __env.filters.moneyInputValue(item?.unit_price),
+                  lineTotal: __env.filters.moneyInputValue(item?.line_total),
+                }))
+            } |> JSON.stringify
+          }}">
+          <template v-for="(item, i) in lineItems">
+            <tr class="padding-block crowded">
+              <td>[[ i + 1 ]]</td>
               <td data-col="name">
                 <input
                   type="hidden"
-                  name="line_items[{{ i }}][product_refid]"
+                  :name="`line_items[${i}][product_refid]`"
                 >
                 <input
                   type="text"
-                  name="line_items[{{ i }}][name]"
+                  :name="`line_items[${i}][name]`"
                   required
-                  value="{{ item.name }}"
+                  v-model="item.name"
                   aria-labelledby="th.name"
                 >
               </td>
@@ -68,36 +78,48 @@
                   type="number"
                   step=".01"
                   min="0"
-                  name="line_items[{{ i }}][unit_price]"
+                  :name="`line_items[${i}][unit_price]`"
                   required
-                  value="{{ item?.unit_price |> moneyInputValue }}"
+                  v-model="item.unitPrice"
                   aria-labelledby="th.unit_price"
                 >
               </td>
               <td data-col="quantity">
                 <input
-                  type="text"
-                  name="line_items[{{ i }}][quantity]"
+                  type="number"
+                  :name="`line_items[${i}][quantity]`"
                   required
-                  value="{{ item.quantity }}"
+                  v-model="item.quantity"
                   aria-labelledby="th.quantity"
                 >
               </td>
               <td data-col="notes">
                 <textarea
-                  name="line_items[{{ i }}][notes]"
+                  :name="`line_items[${i}][notes]`"
                   aria-labelledby="th.notes"
                   rows="1"
-                >{{ item.notes }}</textarea>
+                >[[ item.notes ]]</textarea>
               </td>
               <td data-col="actions" style="vertical-align: center">
-                <button class="iconbutton bad">
+                <button type="button" class="iconbutton bad"
+                  @click="lineItems.splice(i, 1)"
+                >
                   <small>{{ 'circle-minus' |> icon |> safe }}</small>
                   <v-h>Kaldır</v-h>
                 </button>
               </td>
             </tr>
-          {{ /for }}
+          </template>
+          <tr class="padding-block crowded">
+            <td></td>
+            <td>
+              <button type="button" class="<big>"
+                @click="lineItems.push({ name: `` })"
+              >
+                {{ 'circle-plus' |> icon |> safe }} Ürün Ekle
+              </button>
+            </td>
+          </tr>
         </tbody>
       </table>
     </div>

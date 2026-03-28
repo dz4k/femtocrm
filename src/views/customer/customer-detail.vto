@@ -25,7 +25,7 @@
         </div>
       </dl>
       
-      <ul role="list" class="flex-column list-of-links">
+      <ul role="list" class="flex-column list-of-links padding-block-end">
         <li>
           <a href="/customers/{{ customer.refid }}/edit">
             {{ 'pencil' |> icon |> safe }}
@@ -33,6 +33,16 @@
           </a>
         </li>
       </ul>
+      
+      <div class="box crowded">
+        <div class="flex-column packed">
+          <strong>{{ balance < 0 ? 'Borcu' : 'Alacağı' }}</strong>
+          <data class="big bold" value="TRY {{ balance |> Math.abs |> moneyInputValue }}">
+            {{ balance |> Math.abs |> money }}
+            {{ 'TRY' |> currency }}
+          </data>
+        </div>
+      </div>
     </div>
   </div>
   

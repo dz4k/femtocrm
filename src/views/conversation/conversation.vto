@@ -6,7 +6,7 @@
     {{ /if }}
     <a href="/conversations/{{ conversation.refid }}">
       <time datetime="{{ conversation.occurred_at }}">
-        {{- conversation.occurred_at |> ago({ addSuffix: true }) -}}
+        {{- conversation.occurred_at |> date -}}
       </time
     ></a>
     {{ if conversation.medium }}

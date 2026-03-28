@@ -1,4 +1,5 @@
 import vento from "ventojs";
+import { printError } from "ventojs/core/errors.js"
 import { readFileSync } from 'node:fs'
 import path from "node:path";
 
@@ -16,19 +17,27 @@ export const vto = vento({
   autoescape: true,
 });
 
+vto.filters.log = (...args) => {
+  console.log(...args)
+  return args[0]
+}
+
 vto.filters.icon = getIcon
 
 const defaultLocale = tr
-vto.filters.date = (date, fmt, { locale = defaultLocale, ...options } = {}) => format(date, fmt = "PPPppp", { locale, ...options })
-vto.filters.ago = (date, { locale = defaultLocale, ...options } = {}) => formatDistanceToNow(date, { locale, ...options })
-vto.filters.agoStrict = (date, { locale = defaultLocale, ...options } = {}) => formatDistanceToNowStrict(date, { locale, ...options })
+vto.filters.date = (date, fmt = "PPp", { locale = defaultLocale, ...options } = {}) =>
+    date && format(date, fmt, { locale, ...options })
+vto.filters.ago = (date, { locale = defaultLocale, ...options } = {}) =>
+    date && formatDistanceToNow(date, { locale, ...options })
+vto.filters.agoStrict = (date, { locale = defaultLocale, ...options } = {}) =>
+    date && formatDistanceToNowStrict(date, { locale, ...options })
 
 vto.filters.moneyInputValue = (amt: number) => {
   if (amt === undefined || amt === null) return ''
   const str = amt.toString()
   const floor = str.slice(0, -2)
   const fractional = str.slice(-2)
-  return floor + ',' + fractional
+  return floor + '.' + fractional
 }
 
 const chunkFromEnd = (str: string, len: number): string[] => {
@@ -41,7 +50,7 @@ vto.filters.money = (amt: number) => {
   const floor = digits.slice(0, -2)
   const segments = floor.length <= 4 ? [floor] : chunkFromEnd(floor, 3)
   const fractional = digits.slice(-2)
-  return segments.join('.') + ',' + fractional
+  return sign + segments.join('.') + ',' + fractional
 }
 vto.filters.currency = (currency: string) =>
   currency === 'TRY' ? '₺' : currency
@@ -54,4 +63,7 @@ export default (
     // @ts-expect-error 2345
     .run(filePath, options)
     .then(({ content }) => callback(null, content))
-    .catch((err) => callback(err))
+    .catch((err) => {
+      printError(err)
+      callback(err)
+    })
