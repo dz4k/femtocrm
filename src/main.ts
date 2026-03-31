@@ -27,7 +27,7 @@ import * as products from "./products/product-routes.ts";
 import * as register from "./events/register-routes.ts";
 
 app.get("/favicon.svg", (req, res) =>
-  res.set('content-type', 'image/svg+xml').send(getIcon('arrow-right-left')));
+  res.header('content-type', 'image/svg+xml').send(getIcon('arrow-right-left')));
 
 app.use(auth.middleware);
 
