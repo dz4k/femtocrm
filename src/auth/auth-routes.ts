@@ -10,19 +10,21 @@ declare module "express-session" {
   }
 }
 
-export const get = (req: Request, res: Response) => res.render('auth/login.vto')
+export const get = (req: Request, res: Response) =>
+  res.render('auth/login.vto', { redirect_to: req.query.redirect_to })
 
 export const post = async (req: Request, res: Response) => {
   const validation = z.object({
     email: z.string(),
     password: z.string(),
+    redirect_to: z.string(),
   }).safeParse(req.body)
   if (!validation.success) {
     res.status(400)
     return res.render('auth/login.vto', { error: validation.error })
   }
   
-  const { email, password } = validation.data
+  const { email, password, redirect_to } = validation.data
   const user = db.prepare<[string], { refid: string, pwhash: string }>(/* sql */`
     SELECT refid, email, pwhash FROM users WHERE email = ?
   `).get(email)
