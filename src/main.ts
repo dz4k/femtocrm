@@ -18,6 +18,8 @@ app.use(
   }),
 );
 
+import "./db/schema.ts";
+
 import * as auth from "./auth/auth-routes.ts";
 import * as customers from "./customer/customer-routes.ts";
 import * as conversations from "./events/conversation/conversation-routes.ts";
@@ -85,10 +87,10 @@ app.post("/products/:id/edit", auth.requireLogin, products.update)
 
 app.get("/register", auth.requireLogin, register.get)
 
-if (import.meta.main) {
-  const port = Number(process.env.PORT ?? 5000);
-  app.listen(port, (e) => {
-    if (e) console.error(e);
-    else console.log(`Listening...`);
-  });
-}
+const port = Number(process.env.PORT ?? 5000);
+app.listen(port, (e) => {
+  if (e) {
+    console.error(e);
+    process.exit(1);
+  } else console.log(`Listening...`);
+});

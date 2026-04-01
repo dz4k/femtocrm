@@ -1,6 +1,7 @@
 [tools]
 node = "latest"
 sqlite = "latest"
+flyctl = "latest"
 
 [env]
 SECRET = "development secret"

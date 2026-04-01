@@ -17,7 +17,7 @@ export const post = async (req: Request, res: Response) => {
   const validation = z.object({
     email: z.string(),
     password: z.string(),
-    redirect_to: z.string(),
+    redirect_to: z.string().optional(),
   }).safeParse(req.body)
   if (!validation.success) {
     res.status(400)
@@ -33,6 +33,7 @@ export const post = async (req: Request, res: Response) => {
     res.status(400)
     return res.render('auth/login.vto', {
       error: 'Incorrect username or password',
+      redirect_to,
     })
   }
   
@@ -48,6 +49,7 @@ export const post = async (req: Request, res: Response) => {
     res.status(400)
     return res.render('auth/login.vto', {
       error: 'Incorrect username or password',
+      redirect_to,
     })
   }
 

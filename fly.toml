@@ -1,0 +1,27 @@
+# fly.toml app configuration file generated for femtocrm on 2026-04-01T20:58:44+03:00
+#
+# See https://fly.io/docs/reference/configuration/ for information about how to use this file.
+#
+
+app = 'femtocrm'
+primary_region = 'cdg'
+
+[build]
+  dockerfile = 'Containerfile'
+
+[[mounts]]
+  source = 'femtocrm'
+  destination = '/var/lib/femtocrm'
+
+[http_service]
+  internal_port = 5000
+  force_https = true
+  auto_stop_machines = 'stop'
+  auto_start_machines = true
+  min_machines_running = 0
+  processes = ['app']
+
+[[vm]]
+  memory = '512mb'
+  cpu_kind = 'shared'
+  cpus = 1
