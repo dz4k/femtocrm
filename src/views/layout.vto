@@ -8,12 +8,14 @@
   
   {{ for library of libraries ?? [] }}
     {{ if library === 'htmx' }}
-      <script src="https://cdn.jsdelivr.net/npm/htmx.org@2.0.8/dist/htmx.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/htmx.org@2.0.8/dist/htmx.min.js"></script>
     {{ else if library === 'petite-vue' }}
       <script type="module">
         import { createApp } from "https://unpkg.com/petite-vue?module"
         createApp({ $delimiters: ['[[', ']]'] }).mount()
       </script>
+    {{ else if library === 'datalistselect' }}
+      <script src="/public/js/datalistselect.js" type="module"></script>
     {{ /if }}
   {{ /for }}
 

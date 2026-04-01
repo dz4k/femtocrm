@@ -1,0 +1,7 @@
+# flyctl launch added from .gitignore
+**/app.db*
+**/node_modules
+
+# flyctl launch added from .jj/.gitignore
+.jj/*
+fly.toml

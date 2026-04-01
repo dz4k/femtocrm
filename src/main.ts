@@ -28,6 +28,7 @@ import * as register from "./events/register-routes.ts";
 
 app.get("/favicon.svg", (req, res) =>
   res.header('content-type', 'image/svg+xml').send(getIcon('arrow-right-left')));
+app.use("/public", express.static('src/public'))
 
 app.use(auth.middleware);
 

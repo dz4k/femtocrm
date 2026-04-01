@@ -1,4 +1,4 @@
-{{ layout 'layout.vto' { libraries: ['petite-vue'] } }}
+{{ layout 'layout.vto' { libraries: ['petite-vue', 'datalistselect'] } }}
 
 <main>
   <h1>
@@ -40,6 +40,7 @@
             <th id="th.name"       data-col="name">Ürün/Hizmet</th>
             <th id="th.unit_price" data-col="unit_price">Birim Fiyat</th>
             <th id="th.quantity"   data-col="quantity">Adet</th>
+            <th id="th.line_total" data-col="line_total" class="text-align:end">Toplam</th>
             <th id="th.notes"      data-col="notes">Not</th>
             <th id="th.actions"    data-col="actions">{{ 'ellipsis' |> icon |> safe }}<v-h>Eylemler</v-h></th>
           </tr>
@@ -50,7 +51,7 @@
                 .concat([{}])
                 .map(item => ({
                   name: item.name ?? '',
-                  quantity: item.quantity,
+                  quantity: item.quantity ?? 1,
                   notes: item.notes,
                   unitPrice: __env.filters.moneyInputValue(item?.unit_price),
                   lineTotal: __env.filters.moneyInputValue(item?.line_total),
@@ -58,7 +59,7 @@
             } |> JSON.stringify
           }}">
           <template v-for="(item, i) in lineItems">
-            <tr class="padding-block crowded">
+            <tr class="padding-block crowded" v-scope>
               <td>[[ i + 1 ]]</td>
               <td data-col="name">
                 <input
@@ -68,9 +69,15 @@
                 <input
                   type="text"
                   :name="`line_items[${i}][name]`"
-                  required
                   v-model="item.name"
+                  @datalistselect="
+                    item.unitPrice = event.detail.option.dataset.unitPrice
+                    $refs.unitPriceInput.animate({ background: 'var(--warn-bg)', offset: 0 }, 1000)
+                    $refs.lineTotal     .animate({ background: 'var(--warn-bg)', offset: 0 }, 1000)
+                  "
+                  required
                   aria-labelledby="th.name"
+                  list="products"
                 >
               </td>
               <td data-col="unit_price">
@@ -79,8 +86,9 @@
                   step=".01"
                   min="0"
                   :name="`line_items[${i}][unit_price]`"
-                  required
                   v-model="item.unitPrice"
+                  ref="unitPriceInput"
+                  required
                   aria-labelledby="th.unit_price"
                 >
               </td>
@@ -92,6 +100,11 @@
                   v-model="item.quantity"
                   aria-labelledby="th.quantity"
                 >
+              </td>
+              <td data-col="line_total" class="text-align:end" ref="lineTotal">
+                [[ (item.unitPrice && item.quantity
+                    ? item.unitPrice * item.quantity
+                    : 0).toFixed(2) ]]
               </td>
               <td data-col="notes">
                 <textarea
@@ -114,7 +127,7 @@
             <td></td>
             <td>
               <button type="button" class="<big>"
-                @click="lineItems.push({ name: `` })"
+                @click="lineItems.push({ name: ``, quantity: 1 })"
               >
                 {{ 'circle-plus' |> icon |> safe }} Ürün Ekle
               </button>
@@ -122,6 +135,15 @@
           </tr>
         </tbody>
       </table>
+      
+      <datalist id="products">
+        {{ for product of products }}
+          <option
+            value="{{ product.name }}"
+            data-unit-price="{{ product.price |> moneyInputValue }}"
+          >
+        {{ /for }}
+      </datalist>
     </div>
     
     <div>

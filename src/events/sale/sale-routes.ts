@@ -42,9 +42,15 @@ export const createForm = (req: Request, res: Response) => {
     FROM customers
     WHERE refid = ?;
   `).get(req.params.customer_id)
+  const products = db.prepare(/* sql */ `
+    SELECT
+      id, refid, name, price
+    FROM products;
+  `).all()
   return res.render('sale/sale-form.vto', {
     mode: 'create',
     customer,
+    products,
   })
 }
 
@@ -114,8 +120,14 @@ export const updateForm = (req: Request, res: Response) => {
     FROM customers
     WHERE id = ?;
   `).get(sale.customer_id)
+  
+  const products = db.prepare(/* sql */ `
+    SELECT
+      id, refid, name, price
+    FROM products;
+  `).all()
 
-  return res.render('sale/sale-form.vto', { mode: 'update', sale, customer })
+  return res.render('sale/sale-form.vto', { mode: 'update', sale, customer, products })
 }
 
 export const update = (req: Request, res: Response) => {
