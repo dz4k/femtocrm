@@ -7,4 +7,6 @@ const db = new Database(
 
 db.pragma('journal_mode = WAL')
 
+db.function("uuid", () => crypto.randomUUID())
+
 export { db }

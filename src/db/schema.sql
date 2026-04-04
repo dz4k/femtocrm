@@ -1,9 +1,9 @@
 create table users (
   id          integer primary key,
+  refid       text    not null unique           default (uuid4()),
   created_at  text    default current_timestamp,
   updated_at  text,
 
-  refid     text  not null unique, -- uuid4
   email     text  not null,
   forename  text  not null,
   surname   text  not null,
@@ -12,7 +12,7 @@ create table users (
 
 create table customers (
   id          integer primary key,
-  refid       text    not null unique,
+  refid       text    not null unique           default (uuid4()),
   created_at  text    default current_timestamp,
   updated_at  text,
   
@@ -32,7 +32,7 @@ create table customers (
 
 create table conversations (
   id          integer primary key,
-  refid       text    not null unique,
+  refid       text    not null unique           default (uuid4()),
   created_at  text    default current_timestamp,
   updated_at  text,
   
@@ -46,7 +46,7 @@ create table conversations (
 
 create table products (
   id          integer primary key,
-  refid       text    not null unique,
+  refid       text    not null unique           default (uuid4()),
   created_at  text    default current_timestamp,
   updated_at  text,
   
@@ -58,7 +58,7 @@ create table products (
 
 create table sales (
   id          integer primary key,
-  refid       text    not null unique,
+  refid       text    not null unique           default (uuid4()),
   created_at  text    default current_timestamp,
   updated_at  text,
   

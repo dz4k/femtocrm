@@ -80,11 +80,9 @@ export const post = (req: Request, res: Response) => {
   db.transaction(() => {
     ({ id, refid } = db.prepare<{}, { id: number, refid: string }>(/* sql */`
       INSERT INTO sales (
-        refid,
         customer_id,
         sold_at, total_amount, notes
       ) VALUES (
-        @refid,
         @customer_id,
         @sold_at, @total_amount, @notes
       ) RETURNING id, refid;
@@ -92,7 +90,6 @@ export const post = (req: Request, res: Response) => {
       ...sale,
       sold_at: sale.sold_at.toISOString().slice(0, 10),
       customer_id: customer.id,
-      refid: crypto.randomUUID(),
     })!)
 
     for (const item of sale.line_items) {

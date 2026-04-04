@@ -72,11 +72,9 @@ export const post = (req: Request, res: Response) => {
   
   const { refid } = db.prepare<{}, { refid: string }>(/* sql */`
     INSERT INTO conversations (
-      refid,
       customer_id,
       occurred_at, notes, medium
     ) VALUES (
-      @refid,
       @customer_id,
       @occurred_at, @notes, @medium
     ) RETURNING *;
@@ -84,7 +82,6 @@ export const post = (req: Request, res: Response) => {
     ...conversation,
     occurred_at: conversation.occurred_at.toISOString().slice(0, 10),
     customer_id: customer.id,
-    refid: crypto.randomUUID(),
   })!
   
   return res.redirect(303, `/conversations/${refid}`)

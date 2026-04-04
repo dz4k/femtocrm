@@ -76,17 +76,15 @@ export const post = (req: Request, res: Response) => {
   
   const { refid } = db.prepare<{}, { refid: string }>(/* sql */`
     INSERT INTO customers (
-      refid,
       name,
       adr1, adr2, district, locality, region, postcode, country,
       email, tel
     ) VALUES (
-      @refid,
       @name,
       @adr1, @adr2, @district, @locality, @region, @postcode, @country,
       @email, @tel
     ) RETURNING *;
-  `).get({ ...customer, refid: crypto.randomUUID() })!
+  `).get({ ...customer })!
   
   return res.redirect(303, `/customers/${refid}`)
 }

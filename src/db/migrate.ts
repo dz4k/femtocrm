@@ -122,6 +122,7 @@ const migrateTable = (tableName: string, schema: string, realDB: Database, prist
     SELECT sql FROM sqlite_master
     WHERE type = 'table' AND name = ?;
   `).get(tableName)!.sql
+  console.log({ realSchema: sqlNormalize(realSchema), schema: sqlNormalize(schema) })
   if (sqlNormalize(realSchema) === sqlNormalize(schema)) return
   
   const pristineColumns = pristineDB.pragma(`table_info(${tableName})`) as ColumnInfo[]
