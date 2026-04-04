@@ -9,6 +9,7 @@ RUN npm ci --production
 VOLUME /var/lib/femtocrm
 ENV NODE_ENV=production
 ENV DATABASE=/var/lib/femtocrm/femtocrm.sqlite3
+ENV PATH=$PATH:/usr/src/femtocrm/tool
 
 COPY . .
 
