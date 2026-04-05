@@ -61,8 +61,8 @@
         {{ if payment.notes }}
         <div>
           <dt>Notlar</dt>
-          <dd class="notes dense">
-            {{ payment.notes |> safe }}
+          <dd class="notes dense ugc">
+            {{- payment.notes -}}
           </dd>
         </div>
         {{ /if }}

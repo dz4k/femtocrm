@@ -3,15 +3,15 @@
 <head>
   <meta charset="utf-8" name="viewport" content="width=device-width">
   <link rel="shortcut icon" href="/favicon.svg" type="image/svg+xml">
-  <title>{{ default title }}femtoCRM{{ /default }}{{ title |> safe }}</title>
-  <link rel=stylesheet href=https://unpkg.com/missing.css@1.2.0>
+  <title>{{ default title }}femtoCRM{{ /default }}</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/missing.css@1.2.0">
   
   {{ for library of libraries ?? [] }}
     {{ if library === 'htmx' }}
   <script src="https://cdn.jsdelivr.net/npm/htmx.org@2.0.8/dist/htmx.min.js"></script>
     {{ else if library === 'petite-vue' }}
       <script type="module">
-        import { createApp } from "https://unpkg.com/petite-vue?module"
+        import { createApp } from "https://cdn.jsdelivr.net/npm/petite-vue@0.4.1/dist/petite-vue.es.js"
         createApp({ $delimiters: ['[[', ']]'] }).mount()
       </script>
     {{ else if library === 'datalistselect' }}
@@ -41,6 +41,11 @@
     }
     .text-align\:end { text-align:end }
     tr.padding-block { >td, th { padding-block: var(--gap) } }
+    .ugc {
+      white-space: pre-wrap;
+      overflow-wrap: break-word;
+      unicode-bidi: isolate;
+    }
   </style>
 
   {{ default head }}{{ /default }}{{ head }}

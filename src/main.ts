@@ -11,10 +11,27 @@ app.set("views", "./src/views");
 
 app.use(express.urlencoded({ extended: true }))
 
+app.use((_, res) => {
+  res.header('x-content-type-options', 'nosniff')
+  res.header('referrer-policy', 'strict-origin-when-cross-origin')
+  res.header('x-frame-options', 'DENY')
+  res.header('strict-transport-security', 'max-age=31536000; includeSubDomains')
+  res.header('x-xss-protection', '0')
+  res.header('content-security-policy',
+    "default-src  'self';" +
+    "script-src   'self' 'unsafe-inline' https://cdn.jsdelivr.net;" +
+    "style-src    'self' 'unsafe-inline' https://cdn.jsdelivr.net;" +
+    "img-src      'self' data:;")
+})
+
 app.use(
   cookieSession({
+    name: 'session',
     secret: process.env.SECRET as string,
     maxAge: 7 * 24 * 60 * 60 * 1000,
+    sameSite: 'lax',
+    httpOnly: true,
+    secure: process.env.NODE_ENV === 'production',
   }),
 );
 

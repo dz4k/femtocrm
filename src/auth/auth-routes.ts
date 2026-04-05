@@ -91,7 +91,7 @@ export const setPassword = async (req: Request, res: Response) => {
   // DO NOT LET SETTING PASSWORD FROM THIS ROUTE IF USER ALREADY HAS A PASSWORD
   if (user.pwhash !== null) return res.redirect('/')
   
-  const validation = z.object({ password: z.string() })
+  const validation = z.object({ password: z.string().min(8) })
     .safeParse(req.body)
   if (!validation.success) {
     res.status(400)
