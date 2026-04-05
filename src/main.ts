@@ -1,3 +1,6 @@
+import { migrate } from "./db/migrate.ts";
+migrate();
+
 import express from "express";
 import cookieSession from "cookie-session";
 
@@ -11,7 +14,7 @@ app.set("views", "./src/views");
 
 app.use(express.urlencoded({ extended: true }))
 
-app.use((_, res) => {
+app.use((_, res, next) => {
   res.header('x-content-type-options', 'nosniff')
   res.header('referrer-policy', 'strict-origin-when-cross-origin')
   res.header('x-frame-options', 'DENY')
@@ -22,6 +25,7 @@ app.use((_, res) => {
     "script-src   'self' 'unsafe-inline' https://cdn.jsdelivr.net;" +
     "style-src    'self' 'unsafe-inline' https://cdn.jsdelivr.net;" +
     "img-src      'self' data:;")
+  next()
 })
 
 app.use(
@@ -34,8 +38,6 @@ app.use(
     secure: process.env.NODE_ENV === 'production',
   }),
 );
-
-import "./db/schema.ts";
 
 import * as auth from "./auth/auth-routes.ts";
 import * as customers from "./customer/customer-routes.ts";
