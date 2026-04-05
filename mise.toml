@@ -5,7 +5,7 @@ flyctl = "latest"
 
 [env]
 SECRET = "development secret"
-DATABASE = "app.db"
+DATABASE = "data/app.db"
 
 [tasks]
 dev = "mise watch -o restart run"
