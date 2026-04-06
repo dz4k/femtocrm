@@ -1,0 +1,3 @@
+#!/bin/sh
+mkdir -p data/backup
+flyctl sftp get /var/lib/femtocrm/femtocrm.sqlite3 data/backup/$(date +%Y-%m-%dT%H%M%S)-femtocrm.sqlite3
