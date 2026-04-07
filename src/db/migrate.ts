@@ -64,7 +64,7 @@ export const migrateTo = (realDB: Database, schema: string) => {
       for (const indexName of indexes.added)
         realDB.exec(pristineIndexes[indexName].sql)
       for (const indexName of indexes.kept) {
-        if (realIndexes[indexName] !== pristineIndexes[indexName]) {
+        if (realIndexes[indexName].sql !== pristineIndexes[indexName].sql) {
           realDB.exec(/* sql */ `DROP INDEX ${indexName}`)
           realDB.exec(pristineIndexes[indexName].sql)
         }

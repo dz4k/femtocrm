@@ -1,8 +1,8 @@
 import type { NextFunction, Request, Response } from 'express'
 import { z } from 'zod'
-import * as argon2 from 'argon2'
 
 import { db } from '../db/db.ts'
+import { hashPassword, verifyPassword } from './password-hash.ts';
 
 declare module "express-session" {
   export interface SessionData {
@@ -13,7 +13,7 @@ declare module "express-session" {
 export const get = (req: Request, res: Response) =>
   res.render('auth/login.vto', { redirect_to: req.query.redirect_to })
 
-export const post = async (req: Request, res: Response) => {
+export const post = (req: Request, res: Response) => {
   const validation = z.object({
     email: z.string(),
     password: z.string(),
@@ -32,7 +32,7 @@ export const post = async (req: Request, res: Response) => {
   if (!user) {
     res.status(400)
     return res.render('auth/login.vto', {
-      error: 'Incorrect username or password',
+      error: 'Yanlış kullanıcı adı veya şifre',
       redirect_to,
     })
   }
@@ -43,12 +43,12 @@ export const post = async (req: Request, res: Response) => {
     return res.redirect('/me/set-password')
   }
   
-  const pwcheck = await argon2.verify(user.pwhash, password)
+  const pwcheck = verifyPassword(user.pwhash, password)
 
   if (!pwcheck) {
     res.status(400)
     return res.render('auth/login.vto', {
-      error: 'Incorrect username or password',
+      error: 'Yanlış kullanıcı adı veya şifre',
       redirect_to,
     })
   }
@@ -81,7 +81,7 @@ export const setPasswordPage = (req: Request, res: Response) => {
   return res.render('auth/set-password.vto', { user: res.locals.user })
 }
 
-export const setPassword = async (req: Request, res: Response) => {
+export const setPassword = (req: Request, res: Response) => {
   if (!req.session.user) return res.redirect('/')
   const user = db.prepare<[string], { refid: string, pwhash: string }>(/* sql */`
     SELECT refid, email, pwhash FROM users WHERE refid = ?
@@ -99,7 +99,7 @@ export const setPassword = async (req: Request, res: Response) => {
   }
   
   const { password } = validation.data
-  const pwHash = await argon2.hash(password)
+  const pwHash = hashPassword(password)
   
   db.prepare<[string, string]>(/* sql */`
     UPDATE users SET pwhash = ? WHERE refid = ?
