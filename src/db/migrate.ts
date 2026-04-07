@@ -15,95 +15,66 @@ export const migrateTo = (realDB: Database, schema: string) => {
 
   try {
     realDB.pragma("foreign_keys = 0")
-    
-    // DROP VIEWS
     realDB.transaction(() => {
-      const realViews =
-        realDB.prepare<unknown[], { name: string }>(/* sql */ `
-          SELECT name FROM sqlite_master WHERE type = 'view'
-        `).all()
-      
-      for (const {name} of realViews) {
-        realDB.exec(/* sql */ `DROP VIEW ${name}`)
-      }
 
-      // TABLES
+      // DROP VIEWS
+
+      realDB.prepare<[], SqliteMaster>(/* sql */ `
+        SELECT name FROM sqlite_master WHERE type = 'view'
+      `).all().forEach(({ name }) => realDB.exec(/* sql */ `DROP VIEW ${name}`))
+
+      // MIGRATE TABLES
       
-      const pristineTables = Object.fromEntries(
-        pristineDB.prepare<unknown[], { name: string, sql: string }>(/* sql */ `
+      const pristineTables = namedRowsToObject(
+        pristineDB.prepare<[], SqliteMaster>(/* sql */ `
           SELECT name, sql FROM sqlite_master
           WHERE type = 'table' AND name != 'sqlite_sequence'
-        `).all().map(({ name, sql }) => [name, sql])
-      )
-      const realTables = Object.fromEntries(
-        realDB.prepare<unknown[], { name: string, sql: string }>(/* sql */ `
+        `).all())
+      const realTables = namedRowsToObject(
+        realDB.prepare<[], SqliteMaster>(/* sql */ `
           SELECT name, sql FROM sqlite_master
           WHERE type = 'table' AND name != 'sqlite_sequence'
-        `).all().map(({ name, sql }) => [name, sql])
-      )
-      
-      const addedTables = keyset(pristineTables).difference(keyset(realTables))
-      const removedTables = keyset(realTables).difference(keyset(pristineTables))
-      const keptTables = keyset(pristineTables).difference(addedTables)
-      
-      console.log("Migrating tables: ", { addedTables, removedTables, keptTables })
+        `).all())
+      const tables = keysDiff(realTables, pristineTables)
+      console.log("Migrating tables: ", tables)
 
-      for (const tableName of addedTables) {
-        realDB.exec(pristineTables[tableName])
-      }
+      tables.added.forEach(table => realDB.exec(pristineTables[table].sql))
+      tables.removed.forEach(table => realDB.exec(/* sql */ `DROP TABLE ${table}`))
+      tables.kept.forEach(table => migrateTable(
+        table,
+        realTables[table].sql, pristineTables[table].sql,
+        realDB, pristineDB
+      ))
       
-      for (const tableName of removedTables) {
-        realDB.exec(/* sql */ `DROP TABLE ${tableName}`)
-      }
+      // MIGRATE INDEXES (not indices)
       
-      for (const tableName of keptTables) {
-        migrateTable(tableName, pristineTables[tableName], realDB, pristineDB)
-      }
-      
-      // INDEXES (not indices)
-      
-      const pristineIndexes = Object.fromEntries(
-        pristineDB.prepare<unknown[], { name: string, sql: string }>(/* sql */ `
-          SELECT name, sql FROM sqlite_master
-          WHERE type = 'index'
-        `).all().map(({ name, sql }) => [name, sql])
-      )
-      const realIndexes = Object.fromEntries(
-        realDB.prepare<unknown[], { name: string, sql: string }>(/* sql */ `
-          SELECT name, sql FROM sqlite_master
-          WHERE type = 'index'
-        `).all().map(({ name, sql }) => [name, sql])
-      )
-      const addedIndexes = keyset(pristineIndexes).difference(keyset(realIndexes))
-      const removedIndexes = keyset(realIndexes).difference(keyset(pristineIndexes))
-      const keptIndexes = keyset(pristineIndexes).difference(addedIndexes)
-      
-      for (const indexName of removedIndexes) {
+      const pristineIndexes = namedRowsToObject(
+        pristineDB.prepare<[], SqliteMaster>(/* sql */ `
+          SELECT name, sql FROM sqlite_master WHERE type = 'index'
+        `).all())
+      const realIndexes = namedRowsToObject(
+        realDB.prepare<[], SqliteMaster>(/* sql */ `
+          SELECT name, sql FROM sqlite_master WHERE type = 'index'
+        `).all())
+
+      const indexes = keysDiff(realIndexes, pristineIndexes)
+
+      for (const indexName of indexes.removed)
         realDB.exec(/* sql */ `DROP INDEX ${indexName}`)
-      }
-
-      for (const indexName of addedIndexes) {
-        realDB.exec(pristineIndexes[indexName])
-      }
-      
-      for (const indexName of keptIndexes) {
+      for (const indexName of indexes.added)
+        realDB.exec(pristineIndexes[indexName].sql)
+      for (const indexName of indexes.kept) {
         if (realIndexes[indexName] !== pristineIndexes[indexName]) {
           realDB.exec(/* sql */ `DROP INDEX ${indexName}`)
-          realDB.exec(pristineIndexes[indexName])
+          realDB.exec(pristineIndexes[indexName].sql)
         }
       }
       
-      // VIEWS
+      // RECREATE VIEWS
 
-      const pristineViews =
-        pristineDB.prepare<unknown[], { name: string, sql: string }>(/* sql */ `
-          SELECT name, sql FROM sqlite_master
-          WHERE type = 'view'
-        `).all()
-      
-      for (const { name, sql } of pristineViews) {
-        realDB.exec(sql)
-      }
+      pristineDB.prepare<[], SqliteMaster>(/* sql */ `
+        SELECT name, sql FROM sqlite_master WHERE type = 'view'
+      `).all().forEach(({ sql }) => realDB.exec(sql))
       
       // VALIDATE
       
@@ -117,23 +88,24 @@ export const migrateTo = (realDB: Database, schema: string) => {
   }
 }
 
-const migrateTable = (tableName: string, schema: string, realDB: Database, pristineDB: Database) => {
-  const realSchema = realDB.prepare<string, { sql: string }>(/* sql */`
-    SELECT sql FROM sqlite_master
-    WHERE type = 'table' AND name = ?;
-  `).get(tableName)!.sql
-  console.log({ realSchema: sqlNormalize(realSchema), schema: sqlNormalize(schema) })
-  if (sqlNormalize(realSchema) === sqlNormalize(schema)) return
+const migrateTable = (
+  tableName: string,
+  realSchema: string,
+  pristineSchema: string,
+  realDB: Database,
+  pristineDB: Database,
+) => {
+  if (sqlNormalize(realSchema) === sqlNormalize(pristineSchema)) return
   
-  const pristineColumns = pristineDB.pragma(`table_info(${tableName})`) as ColumnInfo[]
-  const realColumns = realDB.pragma(`table_info(${tableName})`) as ColumnInfo[]
+  const pristineColumns = (pristineDB.pragma(`table_info(${tableName})`) as ColumnInfo[]).map(c => c.name)
+  const realColumns = (realDB.pragma(`table_info(${tableName})`) as ColumnInfo[]).map(c => c.name)
   const keptColumns = new Set(pristineColumns.map(it => it.name))
     .intersection(new Set(realColumns.map(it => it.name)))
   
-  console.log(`Migrating ${tableName}:`, { schema, pristineColumns, realColumns, keptColumns })
+  console.log(`Migrating ${tableName}:`, { schema: pristineSchema, pristineColumns, realColumns, keptColumns })
   
   const tempTableName = `${tableName}__migration_tmp`
-  const tempSchema = replaceWord(schema, tableName, tempTableName)
+  const tempSchema = replaceWord(pristineSchema, tableName, tempTableName)
   console.log("Creating temp table:", { tempTableName, tempSchema })
   realDB.exec(tempSchema)
   
@@ -146,6 +118,11 @@ const migrateTable = (tableName: string, schema: string, realDB: Database, prist
   
   realDB.exec(/* sql */ `DROP TABLE ${tableName}`)
   realDB.exec(/* sql */ `ALTER TABLE ${tempTableName} RENAME TO ${tableName}`)
+}
+
+type SqliteMaster = {
+  name: string
+  sql: string
 }
 
 type ColumnInfo = {
@@ -162,13 +139,28 @@ const sqlNormalize = (sql: string) => sql
   .replace(/\s*([(),])\s*/g, '$1')
   .replace(/"(\w+)"/g, '$1')
 
-const keyset = <T extends keyof any>(obj: Record<T, unknown>) => new Set(Object.keys(obj))
+const namedRowsToObject = <T extends { name: string }>(rows: T[]) => {
+  const result = {} as Record<string, T>
+  rows.forEach((row) => result[row.name] = row)
+  return result
+}
+
+const keysDiff = (
+  x0: Record<string, unknown>,
+  x1: Record<string, unknown>,
+) => {
+  const added = new Set<string>(), removed = new Set<string>(), kept = new Set<string>()
+  for (const key in x1) (key in x0 ? kept : added).add(key)
+  for (const key in x0) if (!(key in x1)) removed.add(key)
+  return { added, kept, removed }
+}
 
 const replaceWord = (
   s: string,
   word: string,
   replacer: string,
 ) => s.replaceAll(
+  // @ts-expect-error RegExp.escape absolutely exists you buffoon
   new RegExp(String.raw`\b${RegExp.escape(word)}\b`, "g"),
   replacer
 )

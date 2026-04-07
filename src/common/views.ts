@@ -6,7 +6,6 @@ import path from "node:path";
 import { format } from "date-fns/format";
 import { formatDistanceToNow } from "date-fns/formatDistanceToNow";
 import { formatDistanceToNowStrict } from "date-fns/formatDistanceToNowStrict";
-import type { Locale } from "date-fns/locale"
 import { tr } from "date-fns/locale/tr"
 
 export const getIcon = (name: string) =>
