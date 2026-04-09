@@ -34,15 +34,17 @@
         </li>
       </ul>
       
-      <div class="box crowded">
-        <div class="flex-column packed">
-          <strong>{{ balance < 0 ? 'Borcu' : 'Alacağı' }}</strong>
-          <data class="big bold" value="TRY {{ balance |> Math.abs |> moneyInputValue }}">
-            {{ balance |> Math.abs |> money }}
-            {{ 'TRY' |> currency }}
-          </data>
+      {{ if balance }}
+        <div class="box crowded">
+          <div class="flex-column packed">
+            <strong>{{ balance < 0 ? 'Borcu' : 'Alacağı' }}</strong>
+            <data class="big bold" value="TRY {{ balance |> Math.abs |> moneyInputValue }}">
+              {{ balance |> Math.abs |> money }}
+              {{ 'TRY' |> currency }}
+            </data>
+          </div>
         </div>
-      </div>
+      {{ /if }}
     </div>
   </div>
   
