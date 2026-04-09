@@ -1,5 +1,7 @@
+import { db, type Database } from "./db/db.ts";
 import { migrate } from "./db/migrate.ts";
-migrate();
+
+migrate(db);
 
 import express from "express";
 import cookieSession from "cookie-session";
@@ -8,11 +10,24 @@ import ventoEngine, { getIcon } from './common/views.ts';
 
 const app = express();
 
+declare global {
+  namespace Express {
+    interface Locals {
+      db: Database
+    }
+  }
+}
+
 app.engine("vto", ventoEngine);
 app.set("view engine", "vto");
 app.set("views", "./src/views");
 
 app.use(express.urlencoded({ extended: true }))
+
+app.use((_, res, next) => {
+  res.locals.db = db
+  next()
+})
 
 app.use((_, res, next) => {
   res.header('x-content-type-options', 'nosniff')

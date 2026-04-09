@@ -1,8 +1,6 @@
 import type { NextFunction, Request, Response } from 'express'
 import { z } from 'zod'
 
-import { db } from '../../db/db.ts'
-
 const paymentSchema = z.object({
   received_at: z.coerce.date(),
   amount: z.coerce.number().transform(it => Math.round(it * 100)),
@@ -12,7 +10,7 @@ const paymentSchema = z.object({
 })
 
 export const get = (req: Request, res: Response) => {
-  const payments = db.prepare(/* sql */ `
+  const payments = res.locals.db.prepare(/* sql */ `
     SELECT
       p.id, p.refid, p.created_at,
       received_at, amount, method, ext_refid, notes,
@@ -26,7 +24,7 @@ export const get = (req: Request, res: Response) => {
 }
 
 export const getDetail = (req: Request, res: Response) => {
-  const payment = db.prepare(/* sql */ `
+  const payment = res.locals.db.prepare(/* sql */ `
     SELECT
       p.id, p.refid, p.created_at,
       received_at, amount, method, ext_refid, notes,
@@ -40,7 +38,7 @@ export const getDetail = (req: Request, res: Response) => {
 }
 
 export const createForm = (req: Request, res: Response) => {
-  const customer = db.prepare(/* sql */ `
+  const customer = res.locals.db.prepare(/* sql */ `
     SELECT
       id, refid, name
     FROM customers
@@ -53,7 +51,7 @@ export const createForm = (req: Request, res: Response) => {
 }
 
 export const post = (req: Request, res: Response) => {
-  const customer = db.prepare<{}, { id: number }>(/* sql */ `
+  const customer = res.locals.db.prepare<{}, { id: number }>(/* sql */ `
     SELECT
       id, refid, name
     FROM customers
@@ -72,7 +70,7 @@ export const post = (req: Request, res: Response) => {
   
   const payment = validation.data
   
-  const { refid } = db.prepare<{}, { refid: string }>(/* sql */`
+  const { refid } = res.locals.db.prepare<{}, { refid: string }>(/* sql */`
     INSERT INTO payments (
       customer_id,
       received_at, amount, method, ext_refid, notes
@@ -90,14 +88,14 @@ export const post = (req: Request, res: Response) => {
 }
 
 export const updateForm = (req: Request, res: Response) => {
-  const payment = db.prepare(/* sql */ `
+  const payment = res.locals.db.prepare(/* sql */ `
     SELECT
       id, refid, created_at, customer_id,
       received_at, amount, method, ext_refid, notes
     FROM payments c
     WHERE refid = ?
   `).get(req.params.id)
-  const customer = db.prepare<{}, { id: number }>(/* sql */ `
+  const customer = res.locals.db.prepare<{}, { id: number }>(/* sql */ `
     SELECT id, refid, name FROM customers WHERE id = ?;
   `).get(payment.customer_id)
   return res.render('payment/payment-form.vto', { mode: 'update', customer, payment })
@@ -110,7 +108,7 @@ export const update = (req: Request, res: Response) => {
     return res.render('payment/payment-form.vto', { mode: 'update', error: validation.error })
   }
 
-  const { refid } = db.prepare<{}, { refid: string }>(/* sql */`
+  const { refid } = res.locals.db.prepare<{}, { refid: string }>(/* sql */`
     UPDATE payments
     SET
       updated_at = datetime('now'),

@@ -1,12 +1,11 @@
 import type { NextFunction, Request, Response } from 'express'
 import { z } from 'zod'
 
-import { db } from '../../db/db.ts'
 import { saleSchema } from './sale-schema.ts'
 import { insertItem } from './sale-repository.ts'
 
 export const get = (req: Request, res: Response) => {
-  const sales = db.prepare(/* sql */ `
+  const sales = res.locals.db.prepare(/* sql */ `
     SELECT
       s.id, s.refid, s.created_at,
       s.sold_at, s.total_amount, s.currency, s.notes, s.line_items,
@@ -22,7 +21,7 @@ export const get = (req: Request, res: Response) => {
 }
 
 export const getDetail = (req: Request, res: Response) => {
-  const sale = db.prepare(/* sql */ `
+  const sale = res.locals.db.prepare(/* sql */ `
     SELECT
       s.id, s.refid, s.created_at,
       s.sold_at, s.total_amount, s.currency, s.notes, s.line_items,
@@ -36,13 +35,13 @@ export const getDetail = (req: Request, res: Response) => {
 }
 
 export const createForm = (req: Request, res: Response) => {
-  const customer = db.prepare(/* sql */ `
+  const customer = res.locals.db.prepare(/* sql */ `
     SELECT
       id, refid, name
     FROM customers
     WHERE refid = ?;
   `).get(req.params.customer_id)
-  const products = db.prepare(/* sql */ `
+  const products = res.locals.db.prepare(/* sql */ `
     SELECT
       id, refid, name, price
     FROM products;
@@ -55,7 +54,7 @@ export const createForm = (req: Request, res: Response) => {
 }
 
 export const post = (req: Request, res: Response) => {
-  const customer = db.prepare<{}, { id: number }>(/* sql */ `
+  const customer = res.locals.db.prepare<{}, { id: number }>(/* sql */ `
     SELECT
       id, refid, name
     FROM customers
@@ -77,8 +76,8 @@ export const post = (req: Request, res: Response) => {
   computeTotals(sale)
   
   let id, refid
-  db.transaction(() => {
-    ({ id, refid } = db.prepare<{}, { id: number, refid: string }>(/* sql */`
+  res.locals.db.transaction(() => {
+    ({ id, refid } = res.locals.db.prepare<{}, { id: number, refid: string }>(/* sql */`
       INSERT INTO sales (
         customer_id,
         sold_at, total_amount, notes
@@ -93,7 +92,7 @@ export const post = (req: Request, res: Response) => {
     })!)
 
     for (const item of sale.line_items) {
-      insertItem(db, { ...item, sale_id: id })
+      insertItem(res.locals.db, { ...item, sale_id: id })
     }
   })()
   
@@ -101,7 +100,7 @@ export const post = (req: Request, res: Response) => {
 }
 
 export const updateForm = (req: Request, res: Response) => {
-  const sale = db.prepare(/* sql */ `
+  const sale = res.locals.db.prepare(/* sql */ `
     SELECT
       s.id, s.refid, s.created_at,
       s.customer_id,
@@ -111,14 +110,14 @@ export const updateForm = (req: Request, res: Response) => {
   `).get(req.params.id)
   sale.line_items = JSON.parse(sale.line_items)
 
-  const customer = db.prepare(/* sql */ `
+  const customer = res.locals.db.prepare(/* sql */ `
     SELECT
       id, refid, name
     FROM customers
     WHERE id = ?;
   `).get(sale.customer_id)
   
-  const products = db.prepare(/* sql */ `
+  const products = res.locals.db.prepare(/* sql */ `
     SELECT
       id, refid, name, price
     FROM products;
@@ -138,8 +137,8 @@ export const update = (req: Request, res: Response) => {
   computeTotals(sale)
 
   let id, refid
-  db.transaction(() => {
-    ({ id, refid } = db.prepare<{}, { id: number, refid: string }>(/* sql */`
+  res.locals.db.transaction(() => {
+    ({ id, refid } = res.locals.db.prepare<{}, { id: number, refid: string }>(/* sql */`
       UPDATE sales
       SET
         updated_at = datetime('now'),
@@ -151,11 +150,11 @@ export const update = (req: Request, res: Response) => {
       sold_at: validation.data.sold_at.toISOString(),
       refid: req.params.id,
     })!)
-    db.prepare(/* sql */ `
+    res.locals.db.prepare(/* sql */ `
       DELETE FROM sale_items WHERE sale_id = ?
     `).run(id)
     for (const item of validation.data.line_items) {
-      insertItem(db, { ...item, sale_id: id })
+      insertItem(res.locals.db, { ...item, sale_id: id })
     }
   })()
   

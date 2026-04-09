@@ -3,11 +3,14 @@
 import { readFileSync } from "node:fs"
 import { join } from "node:path"
 
-import Database_, { type Database } from "better-sqlite3";
-import { db } from "./db.ts";
+import Database_ from "better-sqlite3";
 
-export const migrate = () => migrateTo(db,
-  readFileSync(join(import.meta.dirname, "schema.sql"), { encoding: 'utf-8' }))
+import type { Database } from "./db.ts";
+
+export const migrate = (db: Database) => migrateTo(
+  db,
+  readFileSync(join(import.meta.dirname, "schema.sql"), { encoding: 'utf-8' })
+)
 
 export const migrateTo = (realDB: Database, schema: string) => {
   const pristineDB = new Database_(":memory:")
@@ -83,6 +86,8 @@ export const migrateTo = (realDB: Database, schema: string) => {
       }
     })()
 
+  } catch (e) {
+    console.error("Migration failed:", e)
   } finally {
     realDB.pragma("foreign_keys = 1")
   }
@@ -99,8 +104,7 @@ const migrateTable = (
   
   const pristineColumns = (pristineDB.pragma(`table_info(${tableName})`) as ColumnInfo[]).map(c => c.name)
   const realColumns = (realDB.pragma(`table_info(${tableName})`) as ColumnInfo[]).map(c => c.name)
-  const keptColumns = new Set(pristineColumns.map(it => it.name))
-    .intersection(new Set(realColumns.map(it => it.name)))
+  const keptColumns = new Set(pristineColumns).intersection(new Set(realColumns))
   
   console.log(`Migrating ${tableName}:`, { schema: pristineSchema, pristineColumns, realColumns, keptColumns })
   

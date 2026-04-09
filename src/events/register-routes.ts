@@ -1,8 +1,7 @@
-import type { NextFunction, Request, Response } from 'express'
-import { db } from '../db/db.ts'
+import type { Request, Response } from 'express'
 
 export const get = (req: Request, res: Response) => {
-  const events = db.prepare(/* sql */ `
+  const events = res.locals.db.prepare(/* sql */ `
     select
       p.id, p.refid, p.customer_id,
       c.name as customer_name, c.refid as customer_refid,

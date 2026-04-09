@@ -13,5 +13,10 @@
     "@types/better-sqlite3": "^7.6.13",
     "@types/cookie-session": "^2.0.49",
     "@types/express": "^5.0.6"
+  },
+  "prettier": {
+    "semi": false,
+    "printWidth": 92,
+    "singleQuote": true,
   }
 }

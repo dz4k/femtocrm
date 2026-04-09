@@ -1,8 +1,6 @@
 import type { NextFunction, Request, Response } from 'express'
 import { z } from 'zod'
 
-import { db } from '../../db/db.ts'
-
 const conversationSchema = z.object({
   occurred_at: z.coerce.date(),
   notes: z.string().optional(),
@@ -10,7 +8,7 @@ const conversationSchema = z.object({
 })
 
 export const get = (req: Request, res: Response) => {
-  const conversations = db.prepare(/* sql */ `
+  const conversations = res.locals.db.prepare(/* sql */ `
     SELECT
       co.id, co.refid, co.created_at,
       occurred_at, notes, medium,
@@ -24,7 +22,7 @@ export const get = (req: Request, res: Response) => {
 }
 
 export const getDetail = (req: Request, res: Response) => {
-  const conversation = db.prepare(/* sql */ `
+  const conversation = res.locals.db.prepare(/* sql */ `
     SELECT
       c.id, c.refid, c.created_at,
       occurred_at, notes, medium,
@@ -38,7 +36,7 @@ export const getDetail = (req: Request, res: Response) => {
 }
 
 export const createForm = (req: Request, res: Response) => {
-  const customer = db.prepare(/* sql */ `
+  const customer = res.locals.db.prepare(/* sql */ `
     SELECT
       id, refid, name
     FROM customers
@@ -51,7 +49,7 @@ export const createForm = (req: Request, res: Response) => {
 }
 
 export const post = (req: Request, res: Response) => {
-  const customer = db.prepare<{}, { id: number }>(/* sql */ `
+  const customer = res.locals.db.prepare<{}, { id: number }>(/* sql */ `
     SELECT
       id, refid, name
     FROM customers
@@ -70,7 +68,7 @@ export const post = (req: Request, res: Response) => {
   
   const conversation = validation.data
   
-  const { refid } = db.prepare<{}, { refid: string }>(/* sql */`
+  const { refid } = res.locals.db.prepare<{}, { refid: string }>(/* sql */`
     INSERT INTO conversations (
       customer_id,
       occurred_at, notes, medium
@@ -88,7 +86,7 @@ export const post = (req: Request, res: Response) => {
 }
 
 export const updateForm = (req: Request, res: Response) => {
-  const conversation = db.prepare(/* sql */ `
+  const conversation = res.locals.db.prepare(/* sql */ `
     SELECT
       id, refid, created_at,
       occurred_at, notes, medium
@@ -105,7 +103,7 @@ export const update = (req: Request, res: Response) => {
     return res.render('conversation/conversation-form.vto', { mode: 'update', error: validation.error })
   }
 
-  const { refid } = db.prepare<{}, { refid: string }>(/* sql */`
+  const { refid } = res.locals.db.prepare<{}, { refid: string }>(/* sql */`
     UPDATE conversations
     SET
       updated_at = datetime('now'),

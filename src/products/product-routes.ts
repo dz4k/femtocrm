@@ -1,8 +1,6 @@
 import type { NextFunction, Request, Response } from 'express'
 import { z } from 'zod'
 
-import { db } from '../db/db.ts'
-
 const productSchema = z.object({
   name: z.string(),
   price: z.coerce.number().transform(it => Math.round(it * 100)),
@@ -10,7 +8,7 @@ const productSchema = z.object({
 })
 
 export const get = (req: Request, res: Response) => {
-  const products = db.prepare(/* sql */ `
+  const products = res.locals.db.prepare(/* sql */ `
     SELECT
       id, refid, created_at,
       name, price, barcode
@@ -26,7 +24,7 @@ export const get = (req: Request, res: Response) => {
 }
 
 export const getDetail = (req: Request, res: Response) => {
-  const product = db.prepare(/* sql */ `
+  const product = res.locals.db.prepare(/* sql */ `
     SELECT
       id, refid, created_at,
       name, price, barcode
@@ -50,7 +48,7 @@ export const post = (req: Request, res: Response) => {
   
   const product = validation.data
   
-  const { refid } = db.prepare<{}, { refid: string }>(/* sql */`
+  const { refid } = res.locals.db.prepare<{}, { refid: string }>(/* sql */`
     INSERT INTO products (
       name, price, barcode
     ) VALUES (
@@ -62,7 +60,7 @@ export const post = (req: Request, res: Response) => {
 }
 
 export const updateForm = (req: Request, res: Response) => {
-  const product = db.prepare(/* sql */ `
+  const product = res.locals.db.prepare(/* sql */ `
     SELECT
       refid,
       name, price, barcode
@@ -79,7 +77,7 @@ export const update = (req: Request, res: Response) => {
     return res.render('product/product-form.vto', { mode: 'update', error: validation.error })
   }
 
-  const { refid } = db.prepare<{}, { refid: string }>(/* sql */`
+  const { refid } = res.locals.db.prepare<{}, { refid: string }>(/* sql */`
     UPDATE products
     SET
       updated_at = datetime('now'),

@@ -1,7 +1,6 @@
 import type { NextFunction, Request, Response } from 'express'
 import { z } from 'zod'
 
-import { db } from '../db/db.ts'
 import { hashPassword, verifyPassword } from './password-hash.ts';
 
 declare module "express-session" {
@@ -25,7 +24,7 @@ export const post = (req: Request, res: Response) => {
   }
   
   const { email, password, redirect_to } = validation.data
-  const user = db.prepare<[string], { refid: string, pwhash: string }>(/* sql */`
+  const user = res.locals.db.prepare<[string], { refid: string, pwhash: string }>(/* sql */`
     SELECT refid, email, pwhash FROM users WHERE email = ?
   `).get(email)
 
@@ -61,7 +60,7 @@ export const post = (req: Request, res: Response) => {
 
 export const middleware = (req: Request, res: Response, next: NextFunction) => {
   if (req.session.user) {
-    res.locals.user = db.prepare<[string], { refid: string, pwhash: string }>(/* sql */
+    res.locals.user = res.locals.db.prepare<[string], { refid: string, pwhash: string }>(/* sql */
       `SELECT refid, email, forename, surname, pwhash FROM users WHERE refid = ?`
     ).get(req.session.user)
   }
@@ -83,7 +82,7 @@ export const setPasswordPage = (req: Request, res: Response) => {
 
 export const setPassword = (req: Request, res: Response) => {
   if (!req.session.user) return res.redirect('/')
-  const user = db.prepare<[string], { refid: string, pwhash: string }>(/* sql */`
+  const user = res.locals.db.prepare<[string], { refid: string, pwhash: string }>(/* sql */`
     SELECT refid, email, pwhash FROM users WHERE refid = ?
   `).get(req.session.user)
   if (!user) return res.redirect('/')
@@ -101,7 +100,7 @@ export const setPassword = (req: Request, res: Response) => {
   const { password } = validation.data
   const pwHash = hashPassword(password)
   
-  db.prepare<[string, string]>(/* sql */`
+  res.locals.db.prepare<[string, string]>(/* sql */`
     UPDATE users SET pwhash = ? WHERE refid = ?
   `).run(pwHash, user.refid)
   
