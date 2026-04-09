@@ -46,16 +46,18 @@
       overflow-wrap: break-word;
       unicode-bidi: isolate;
     }
+    v-h, .vh { display: inline-block }
+    .sticky { z-index: 10 }
   </style>
 
   {{ default head }}{{ /default }}{{ head }}
 </head>
 
 <body>
-  <header class="navbar justify-content:space-between">
+  <header class="sticky top padding info bg flex-row justify-content:space-between align-items:center">
 
-    <nav class="flex-row">
-      <a href="/">femtoCRM</a>
+    <nav class="flex-row bold">
+      <strong>femtoCRM</strong>
       {{ if user }}
         <a href="/customers">{{ 'users' |> icon |> safe }} Müşteriler</a>
         <a href="/products">{{ 'shelving-unit' |> icon |> safe }} Ürünler</a>
