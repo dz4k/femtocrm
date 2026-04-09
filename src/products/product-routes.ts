@@ -92,7 +92,7 @@ export const update = (req: Request, res: Response) => {
 export const del = (req: Request, res: Response) => {
   res.locals.db.prepare(/* sql */`
     DELETE FROM products WHERE refid = ?
-  `).get(req.params.id)
+  `).run(req.params.id)
   
   return res.redirect(303, `/products`)
 }
