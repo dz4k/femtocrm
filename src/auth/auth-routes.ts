@@ -3,9 +3,11 @@ import { z } from 'zod'
 
 import { hashPassword, verifyPassword } from './password-hash.ts';
 
-declare module "express-session" {
-  export interface SessionData {
-    user: string;
+declare global {
+  namespace CookieSessionInterfaces {
+    interface CookieSessionObject {
+      user: string | undefined;
+    }
   }
 }
 
@@ -38,7 +40,7 @@ export const post = (req: Request, res: Response) => {
   
   if (!user.pwhash) {
     // User has no password.
-    req.session.user = user.refid
+    req.session!.user = user.refid
     return res.redirect('/me/set-password')
   }
   
@@ -54,15 +56,15 @@ export const post = (req: Request, res: Response) => {
 
   // Login successful
 
-  req.session.user = user.refid
+  req.session!.user = user.refid
   return res.redirect('/')
 }
 
 export const middleware = (req: Request, res: Response, next: NextFunction) => {
-  if (req.session.user) {
+  if (req.session!.user) {
     res.locals.user = res.locals.db.prepare<[string], { refid: string, pwhash: string }>(/* sql */
       `SELECT refid, email, forename, surname, pwhash FROM users WHERE refid = ?`
-    ).get(req.session.user)
+    ).get(req.session!.user)
   }
   next()
 }
@@ -81,10 +83,10 @@ export const setPasswordPage = (req: Request, res: Response) => {
 }
 
 export const setPassword = (req: Request, res: Response) => {
-  if (!req.session.user) return res.redirect('/')
+  if (!req.session!.user) return res.redirect('/')
   const user = res.locals.db.prepare<[string], { refid: string, pwhash: string }>(/* sql */`
     SELECT refid, email, pwhash FROM users WHERE refid = ?
-  `).get(req.session.user)
+  `).get(req.session!.user)
   if (!user) return res.redirect('/')
   
   // DO NOT LET SETTING PASSWORD FROM THIS ROUTE IF USER ALREADY HAS A PASSWORD
@@ -108,6 +110,6 @@ export const setPassword = (req: Request, res: Response) => {
 }
 
 export const logout = (req: Request, res: Response) => {
-  req.session.user = undefined
+  req.session!.user = undefined
   return res.redirect('/')
 }

@@ -4,6 +4,6 @@ import { db } from "../src/db/db.ts";
 
 const [, , email, forename, surname] = process.argv;
 db.prepare(/* sql */ `
-  INSERT INTO users (refid,   email,  forename,  surname )
-  VALUES            (uuid(), @email, @forename, @surname )
-`).run({                      email,  forename,  surname });
+  INSERT INTO users (refid,    email,  forename,  surname )
+  VALUES            (uuid4(), @email, @forename, @surname )
+`).run({                       email,  forename,  surname });

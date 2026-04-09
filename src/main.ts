@@ -3,6 +3,9 @@ import { migrate } from "./db/migrate.ts";
 
 migrate(db);
 
+import { z } from "zod"
+z.config(z.locales.tr())
+
 import express from "express";
 import cookieSession from "cookie-session";
 
@@ -17,6 +20,8 @@ declare global {
     }
   }
 }
+
+app.set("trust proxy", 1)
 
 app.engine("vto", ventoEngine);
 app.set("view engine", "vto");
@@ -83,6 +88,7 @@ app.get("/customers/:id", auth.requireLogin, customers.getDetail)
 app.get("/customers/:id/edit", auth.requireLogin, customers.updateForm)
 app.put("/customers/:id", auth.requireLogin, customers.update)
 app.post("/customers/:id/edit", auth.requireLogin, customers.update)
+app.delete("/customers/:id", auth.requireLogin, customers.del)
 
 app.get("/conversations", auth.requireLogin, conversations.get)
 app.get("/customers/:customer_id/conversations", auth.requireLogin, conversations.get)
@@ -92,6 +98,7 @@ app.get("/conversations/:id", auth.requireLogin, conversations.getDetail)
 app.get("/conversations/:id/edit", auth.requireLogin, conversations.updateForm)
 app.put("/conversations/:id", auth.requireLogin, conversations.update)
 app.post("/conversations/:id/edit", auth.requireLogin, conversations.update)
+app.delete("/conversations/:id", auth.requireLogin, conversations.del)
 
 app.get("/payments", auth.requireLogin, payments.get)
 app.get("/customers/:customer_id/payments", auth.requireLogin, payments.get)
@@ -101,6 +108,7 @@ app.get("/payments/:id", auth.requireLogin, payments.getDetail)
 app.get("/payments/:id/edit", auth.requireLogin, payments.updateForm)
 app.put("/payments/:id", auth.requireLogin, payments.update)
 app.post("/payments/:id/edit", auth.requireLogin, payments.update)
+app.delete("/payments/:id", auth.requireLogin, payments.del)
 
 app.get("/sales", auth.requireLogin, sales.get)
 app.get("/customers/:customer_id/sales", auth.requireLogin, sales.get)
@@ -110,6 +118,7 @@ app.get("/sales/:id", auth.requireLogin, sales.getDetail)
 app.get("/sales/:id/edit", auth.requireLogin, sales.updateForm)
 app.put("/sales/:id", auth.requireLogin, sales.update)
 app.post("/sales/:id/edit", auth.requireLogin, sales.update)
+app.delete("/sales/:id", auth.requireLogin, sales.del)
 
 app.get("/products", auth.requireLogin, products.get)
 app.get("/products/new", auth.requireLogin, products.createForm)
@@ -118,6 +127,7 @@ app.get("/products/:id", auth.requireLogin, products.getDetail)
 app.get("/products/:id/edit", auth.requireLogin, products.updateForm)
 app.put("/products/:id", auth.requireLogin, products.update)
 app.post("/products/:id/edit", auth.requireLogin, products.update)
+app.delete("/products/:id", auth.requireLogin, products.del)
 
 app.get("/register", auth.requireLogin, register.get)
 

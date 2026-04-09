@@ -6,7 +6,7 @@ const db = new Database(
 )
 
 db.pragma('journal_mode = WAL')
-db.function("uuid", () => crypto.randomUUID())
+db.function("uuid4", () => crypto.randomUUID())
 
 export { db }
 export type { Database } from "better-sqlite3"

@@ -153,10 +153,17 @@
       </textarea>
     </div>
     
-    <p>
+    <p class="flex-row justify-content:space-between">
       <strong>
         <button type="submit">Kaydet</button>
       </strong>
+      {{ if mode == 'update' }}
+      <button
+        type="button"
+        class="bad"
+        hx-delete="/sales/{{ sale.refid }}"
+      >Sil</button>
+      {{ /if }}
     </p>
   </form>
 </main>

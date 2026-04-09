@@ -167,3 +167,15 @@ const computeTotals = (sale: z.infer<typeof saleSchema>) => {
     sale.total_amount += (item.line_total = item.unit_price * item.quantity)
   }
 }
+
+export const del = (req: Request, res: Response) => {
+  const result = res.locals.db.prepare<{}, { cust_refid: string }>(/* sql */`
+    DELETE FROM sales WHERE refid = ?
+    RETURNING (
+      SELECT c.refid FROM customers c
+      WHERE c.id = sales.customer_id
+    ) AS cust_refid
+  `).get(req.params.id)
+  if (!result) res.status(404)
+  else return res.redirect(303, `/customers/${result.cust_refid}`)
+}

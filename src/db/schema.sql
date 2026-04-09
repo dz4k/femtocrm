@@ -87,7 +87,7 @@ create table sale_items (
 
 create table payments (
   id          integer primary key,
-  refid       text    not null unique default (uuid()), -- uuid4
+  refid       text    not null unique default (uuid4()), -- uuid4
   created_at  text    default current_timestamp,
   updated_at  text,
 

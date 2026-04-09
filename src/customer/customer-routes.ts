@@ -1,19 +1,20 @@
 import type { NextFunction, Request, Response } from 'express'
 import { z } from 'zod'
+import { formOptional } from '../common/zod_util.ts'
 
 const customerSchema = z.object({
   name: z.string(),
 
-  adr1: z.string().optional(),
-  adr2: z.string().optional(),
-  district: z.string().optional(),
-  locality: z.string().optional(),
-  region: z.string().optional(),
-  postcode: z.string().optional(),
-  country: z.string().optional(),
+  adr1: formOptional(z.string()),
+  adr2: formOptional(z.string()),
+  district: formOptional(z.string()),
+  locality: formOptional(z.string()),
+  region: formOptional(z.string()),
+  postcode: formOptional(z.string()),
+  country: formOptional(z.string()),
 
-  email: z.email().optional(),
-  tel: z.string().optional(),
+  email: formOptional(z.email()),
+  tel: formOptional(z.string()),
 })
 
 export const get = (req: Request, res: Response) => {
@@ -56,7 +57,7 @@ export const getDetail = (req: Request, res: Response) => {
     SELECT events_.*, balance.balance FROM events_, balance;
   `).all({ refid: req.params.id })
   
-  return res.render('customer/customer-detail.vto', { customer, events, balance: (events as any)[0].balance })
+  return res.render('customer/customer-detail.vto', { customer, events, balance: (events as any)[0]?.balance ?? 0 })
 }
 
 export const createForm = (req: Request, res: Response) => {
@@ -120,4 +121,12 @@ export const update = (req: Request, res: Response) => {
   `).get({ ...validation.data, refid: req.params.id })!
   
   return res.redirect(303, `/customers/${refid}`)
+}
+
+export const del = (req: Request, res: Response) => {
+  res.locals.db.prepare(/* sql */`
+    DELETE FROM customers WHERE refid = ?
+  `).get(req.params.id)
+  
+  return res.redirect(303, `/customers`)
 }

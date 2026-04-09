@@ -114,3 +114,15 @@ export const update = (req: Request, res: Response) => {
   
   return res.redirect(303, `/conversations/${refid}`)
 }
+
+export const del = (req: Request, res: Response) => {
+  const result = res.locals.db.prepare<{}, { cust_refid: string }>(/* sql */`
+    DELETE FROM conversations WHERE refid = ?
+    RETURNING (
+      SELECT c.refid FROM customers c
+      WHERE c.id = conversations.customer_id
+    ) AS cust_refid
+  `).get(req.params.id)
+  if (!result) res.status(404)
+  else return res.redirect(303, `/customers/${result.cust_refid}`)
+}

@@ -88,13 +88,13 @@ export const post = (req: Request, res: Response) => {
 }
 
 export const updateForm = (req: Request, res: Response) => {
-  const payment = res.locals.db.prepare(/* sql */ `
+  const payment = res.locals.db.prepare<{}, { customer_id: number }>(/* sql */ `
     SELECT
       id, refid, created_at, customer_id,
       received_at, amount, method, ext_refid, notes
     FROM payments c
     WHERE refid = ?
-  `).get(req.params.id)
+  `).get(req.params.id)!
   const customer = res.locals.db.prepare<{}, { id: number }>(/* sql */ `
     SELECT id, refid, name FROM customers WHERE id = ?;
   `).get(payment.customer_id)
@@ -119,4 +119,16 @@ export const update = (req: Request, res: Response) => {
   `).get({ ...validation.data, received_at: validation.data.received_at.toISOString(), refid: req.params.id })!
   
   return res.redirect(303, `/payments/${refid}`)
+}
+
+export const del = (req: Request, res: Response) => {
+  const result = res.locals.db.prepare<{}, { cust_refid: string }>(/* sql */`
+    DELETE FROM payments WHERE refid = ?
+    RETURNING (
+      SELECT c.refid FROM customers c
+      WHERE c.id = payments.customer_id
+    ) AS cust_refid
+  `).get(req.params.id)
+  if (!result) res.status(404)
+  else return res.redirect(303, `/customers/${result.cust_refid}`)
 }
