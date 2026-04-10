@@ -1,8 +1,11 @@
-{{ set br = breaks === false ? ", " : "<br>" }}
-
-{{ adr.district }}{{ br |> safe }}
-{{ adr.adr1 }}{{ br |> safe }}
-{{ if adr.adr2 }}{{ adr.adr2 }}{{ br |> safe }}{{ /if }}
-{{ adr.locality }} / {{ adr.region }}{{ br |> safe }}
-{{ adr.postcode }}
-{{ if showCountry }}{{ br |> safe }}{{ adr.country }}{{ /if }}
+{{ set sep = breaks === false ? ", " : "<br>" }}
+{{ set segments = [adr.district, adr.adr1, adr.adr2] }}
+{{ set loc = [adr.locality, adr.region] |> filter(Boolean) |> join(' / ') }}
+{{ set loc = postcode ? postcode + ' ' + loc : loc }}
+{{ > segments.push(loc) }}
+{{ > showCountry && segments.push(adr.country) }}
+{{ segments
+    |> filter(Boolean)
+    |> map(__env.filters.escape)
+    |> join(sep)
+    |> safe }}
