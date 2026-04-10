@@ -1,4 +1,4 @@
-{{ layout 'layout.vto' { libraries: ['htmx', 'petite-vue', 'datalistselect'] } }}
+{{ layout 'layout.vto' { libraries: ['htmx', 'psatina', 'datalistselect'] } }}
 
 <main>
   <h1>
@@ -26,53 +26,57 @@
 
     <div>
       <label for="sale.sold_at">Tarih*</label>
-      <input type="datetime-local" id="sale.sold_at" name="sold_at"
+      <input type="datetime-local" id="sale.sold_at" id="sold_at"
         value="{{ mode === 'create' ? new Date() : sale?.sold_at |> date("yyyy-MM-dd'T'hh:mm") }}"
         required>
     </div>
     
     <div class="fullbleed padding-inline">
       <label>Ürünler</label>
-      <table class="width:100%">
-        <thead>
-          <tr>
-            <th id="th.rownumber"  data-col="rownumber">&numero;</th>
-            <th id="th.name"       data-col="name">Ürün/Hizmet</th>
-            <th id="th.unit_price" data-col="unit_price">Birim Fiyat</th>
-            <th id="th.quantity"   data-col="quantity">Adet</th>
-            <th id="th.line_total" data-col="line_total" class="text-align:end">Toplam</th>
-            <th id="th.notes"      data-col="notes">Not</th>
-            <th id="th.actions"    data-col="actions">{{ 'ellipsis' |> icon |> safe }}<v-h>Eylemler</v-h></th>
-          </tr>
-        </thead>
-        <tbody v-scope="{{
-            {
-              lineItems: (sale?.line_items ?? [])
-                .concat([{}])
-                .map(item => ({
-                  name: item.name ?? '',
-                  quantity: item.quantity ?? 1,
-                  notes: item.notes,
-                  unitPrice: __env.filters.moneyInputValue(item?.unit_price),
-                  lineTotal: __env.filters.moneyInputValue(item?.line_total),
-                }))
-            } |> JSON.stringify
-          }}">
-          <template v-for="(item, i) in lineItems">
-            <tr class="padding-block crowded" v-scope>
-              <td>[[ i + 1 ]]</td>
+      
+      <template p:data="{{
+        {
+          lineItems: (sale?.line_items ?? [])
+            .concat([{}])
+            .map(item => ({
+              name: item.name ?? '',
+              quantity: item.quantity ?? 1,
+              notes: item.notes,
+              unitPrice: __env.filters.moneyInputValue(item?.unit_price),
+              lineTotal: __env.filters.moneyInputValue(item?.line_total),
+            }))
+        } |> JSON.stringify
+      }}">
+        <table class="width:100%">
+          <thead>
+            <tr>
+              <th id="th.rownumber"  data-col="rownumber">&numero;</th>
+              <th id="th.name"       data-col="name">Ürün/Hizmet</th>
+              <th id="th.unit_price" data-col="unit_price">Birim Fiyat</th>
+              <th id="th.quantity"   data-col="quantity">Adet</th>
+              <th id="th.line_total" data-col="line_total" class="text-align:end">Toplam</th>
+              <th id="th.notes"      data-col="notes">Not</th>
+              <th id="th.actions"    data-col="actions">{{ 'ellipsis' |> icon |> safe }}<v-h>Eylemler</v-h></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr p:for:item:i="lineItems" class="padding-block crowded">
+              <td>[| i + 1 |]</td>
               <td data-col="name">
                 <input
                   type="hidden"
-                  :name="`line_items[${i}][product_refid]`"
+                  name="line_items[[| i |]][product_refid]"
+                  id="line_items[[| i |]][product_refid]"
                 >
                 <input
                   type="text"
-                  :name="`line_items[${i}][name]`"
-                  v-model="item.name"
-                  @datalistselect="
-                    item.unitPrice = event.detail.option.dataset.unitPrice
-                    $refs.unitPriceInput.animate({ background: 'var(--warn-bg)', offset: 0 }, 1000)
+                  name="line_items[[| i |]][name]"
+                  id="line_items[[| i |]][name]"
+                  p:set:value="item.name"
+                  p:on:input="update(() => lineItems[i].name = event.target.value)"
+                  p:on:datalistselect="// TODO:
+                    item.unitPrice = event.detail.option.dataset.unitPrice,
+                    $refs.unitPriceInput.animate({ background: 'var(--warn-bg)', offset: 0 }, 1000),
                     $refs.lineTotal     .animate({ background: 'var(--warn-bg)', offset: 0 }, 1000)
                   "
                   required
@@ -85,8 +89,10 @@
                   type="number"
                   step=".01"
                   min="0"
-                  :name="`line_items[${i}][unit_price]`"
-                  v-model="item.unitPrice"
+                  name="line_items[[| i |]][unit_price]"
+                  id="line_items[[| i |]][unit_price]"
+                  p:set:value="item.unitPrice"
+                  p:on:input="update(() => item.unitPrice = event.target.value)"
                   ref="unitPriceInput"
                   required
                   aria-labelledby="th.unit_price"
@@ -95,46 +101,51 @@
               <td data-col="quantity">
                 <input
                   type="number"
-                  :name="`line_items[${i}][quantity]`"
+                  name="line_items[[| i |]][quantity]"
+                  id="line_items[[| i |]][quantity]"
                   required
-                  v-model="item.quantity"
+                  p:set:value="item.quantity ?? 1"
+                  p:on:input="update(() => item.quantity = event.target.value)"
                   aria-labelledby="th.quantity"
                 >
               </td>
               <td data-col="line_total" class="text-align:end" ref="lineTotal">
-                [[ (item.unitPrice && item.quantity
-                    ? item.unitPrice * item.quantity
-                    : 0).toFixed(2) ]]
+                [| (item.unitPrice && item.quantity ? item.unitPrice * item.quantity : 0).toFixed(2) |]
               </td>
               <td data-col="notes">
                 <textarea
-                  :name="`line_items[${i}][notes]`"
+                  name="line_items[[| i |]][notes]"
+                  id="line_items[[| i |]][notes]"
                   aria-labelledby="th.notes"
                   rows="1"
-                >[[ item.notes ]]</textarea>
+                >[| item.notes ?? '' |]</textarea>
               </td>
               <td data-col="actions" style="vertical-align: center">
                 <button type="button" class="iconbutton bad"
-                  @click="lineItems.splice(i, 1)"
+                  p:on:click="update(() => lineItems.splice(i, 1))"
                 >
                   <small>{{ 'circle-minus' |> icon |> safe }}</small>
                   <v-h>Kaldır</v-h>
                 </button>
               </td>
             </tr>
-          </template>
-          <tr class="padding-block crowded">
-            <td></td>
-            <td>
-              <button type="button" class="<big>"
-                @click="lineItems.push({ name: ``, quantity: 1 })"
-              >
-                {{ 'circle-plus' |> icon |> safe }} Ürün Ekle
-              </button>
-            </td>
-          </tr>
-        </tbody>
-      </table>
+            <tr class="padding-block crowded">
+              <td></td>
+              <td colspan="3">
+                <button type="button" class="<big>"
+                  p:on:click="update(() => lineItems.push({ name: ``, quantity: 1 }))"
+                >
+                  {{ 'circle-plus' |> icon |> safe }} Ürün Ekle
+                </button>
+              </td>
+              <td data-col="total" class="text-align:end">
+                [| lineItems.reduce((sum, item) => sum + (item.unitPrice && item.quantity ? item.unitPrice * item.quantity : 0), 0).toFixed(2) |]
+              </td>
+              <td></td>
+            </tr>
+          </tbody>
+        </table>
+      </template>
       
       <datalist id="products">
         {{ for product of products }}

@@ -42,7 +42,7 @@ app.use((_, res, next) => {
   res.header('x-xss-protection', '0')
   res.header('content-security-policy',
     "default-src  'self';" +
-    "script-src   'self' 'unsafe-inline' https://cdn.jsdelivr.net;" +
+    "script-src   'self' 'unsafe-inline' https://cdn.jsdelivr.net 'unsafe-eval';" +
     "style-src    'self' 'unsafe-inline' https://cdn.jsdelivr.net;" +
     "img-src      'self' data:;")
   next()
