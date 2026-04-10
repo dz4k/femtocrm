@@ -17,6 +17,8 @@ create table customers (
   updated_at  text,
   
   name      text  not null,
+  
+  notes     text,
 
   adr1      text, -- street address
   adr2      text, -- cont'd

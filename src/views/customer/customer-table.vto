@@ -3,9 +3,10 @@
     <thead>
       <tr>
         <th data-col="name">Ad
+        <th data-col="notes">Not
+        <th data-col="adr">Adres
         <th data-col="tel">Telefon
         <th data-col="email">Eposta
-        <th data-col="adr">Adres
       </tr>
     </thead>
     <tbody>
@@ -16,14 +17,17 @@
               {{ customer.name }}
             </a>
           </td>
+          <td data-col="notes" class="ugc">
+            {{- customer.notes ?? "" -}}
+          </td>
+          <td data-col="adr">
+            {{ include 'util/address.vto' { adr: customer, breaks: false } }}
+          </td>
           <td data-col="tel">
             {{ customer.tel ?? "" }}
           </td>
           <td data-col="email">
             {{ customer.email ?? "" }}
-          </td>
-          <td data-col="adr">
-            {{ include 'util/address.vto' { adr: customer, breaks: false } }}
           </td>
         </tr>
       {{ /for }}

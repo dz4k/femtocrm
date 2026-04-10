@@ -10,6 +10,10 @@
         {{- customer.name -}}
       </h1>
       
+      {{ if customer.notes }}
+        <div class="crowded box ugc">{{ customer.notes }}</div>
+      {{ /if }}
+      
       <dl class="table rows">
         <div>
           <dt>Adres</dt>

@@ -22,6 +22,11 @@
       <label for="customer.name">Ad*</label>
       <input type="text" id="customer.name" name="name" value="{{ customer?.name }}" required>
     </div>
+
+    <div>
+      <label for="customer.notes">Not</label>
+      <textarea id="customer.notes" name="notes">{{ customer?.notes }}</textarea>
+    </div>
     
     <fieldset>
       <legend>Adres</legend>

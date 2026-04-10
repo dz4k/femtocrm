@@ -4,6 +4,8 @@ import { formOptional } from '../common/zod_util.ts'
 
 const customerSchema = z.object({
   name: z.string(),
+  
+  notes: formOptional(z.string()),
 
   adr1: formOptional(z.string()),
   adr2: formOptional(z.string()),
@@ -21,7 +23,7 @@ export const get = (req: Request, res: Response) => {
   const customers = res.locals.db.prepare(/* sql */ `
     SELECT
       id, refid, created_at,
-      name,
+      name, notes,
       adr1, adr2, district, locality, region, postcode, country,
       email, tel
     FROM customers c
@@ -39,7 +41,7 @@ export const getDetail = (req: Request, res: Response) => {
   const customer = res.locals.db.prepare(/* sql */ `
     SELECT
       id, refid, created_at,
-      name,
+      name, notes,
       adr1, adr2, district, locality, region, postcode, country,
       email, tel
     FROM customers c
@@ -75,11 +77,11 @@ export const post = (req: Request, res: Response) => {
   
   const { refid } = res.locals.db.prepare<{}, { refid: string }>(/* sql */`
     INSERT INTO customers (
-      name,
+      name, notes,
       adr1, adr2, district, locality, region, postcode, country,
       email, tel
     ) VALUES (
-      @name,
+      @name, @notes,
       @adr1, @adr2, @district, @locality, @region, @postcode, @country,
       @email, @tel
     ) RETURNING *;
@@ -92,7 +94,7 @@ export const updateForm = (req: Request, res: Response) => {
   const customer = res.locals.db.prepare(/* sql */ `
     SELECT
       refid,
-      name,
+      name, notes,
       adr1, adr2, district, locality, region, postcode, country,
       email, tel
     FROM customers c
@@ -112,7 +114,7 @@ export const update = (req: Request, res: Response) => {
     UPDATE customers
     SET
       updated_at = datetime('now'),
-      name = @name,
+      name = @name, notes = @notes,
       adr1 = @adr1, adr2 = @adr2, district = @district, locality = @locality,
       region = @region, postcode = @postcode, country = @country,
       email = @email, tel = @tel
