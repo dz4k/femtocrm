@@ -48,6 +48,10 @@
     }
     v-h, .vh { display: inline-block }
     .sticky { z-index: 10 }
+    .linkcard { position: relative;
+      :is(a,button,input,select,textarea,details):not(.cardlink) { position: relative; z-index: 2; } }
+    .cardlink::after { content: ''; position: absolute; inset: 0; z-index: 1; }
+    .cardlink:is(:hover, :focus-visible)::after { background: color-mix(currentcolor 20%,transparent) }
   </style>
 
   {{ default head }}{{ /default }}{{ head }}

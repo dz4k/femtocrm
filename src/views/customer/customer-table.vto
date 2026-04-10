@@ -11,9 +11,9 @@
     </thead>
     <tbody>
       {{ for customer of customers }}
-        <tr>
+        <tr class="linkcard">
           <td data-col="name">
-            <a href="/customers/{{ customer.refid }}">
+            <a class="cardlink" href="/customers/{{ customer.refid }}">
               {{ customer.name }}
             </a>
           </td>
