@@ -46,7 +46,7 @@ export const getDetail = (req: Request, res: Response) => {
       email, tel
     FROM customers c
     WHERE refid = ?;
-  `).get(req.params.id)
+  `).get(req.params.id as string)
   
   const events = res.locals.db.prepare(/* sql */ `
     WITH events_ AS (
@@ -57,7 +57,7 @@ export const getDetail = (req: Request, res: Response) => {
       ORDER BY sort_date DESC
     ), balance AS (SELECT SUM(e.amount) as balance FROM events_ e)
     SELECT events_.*, balance.balance FROM events_, balance;
-  `).all({ refid: req.params.id })
+  `).all({ refid: req.params.id as string })
   
   return res.render('customer/customer-detail.vto', { customer, events, balance: (events as any)[0]?.balance ?? 0 })
 }
@@ -75,7 +75,7 @@ export const post = (req: Request, res: Response) => {
   
   const customer = validation.data
   
-  const { refid } = res.locals.db.prepare<{}, { refid: string }>(/* sql */`
+  const { refid } = res.locals.db.prepare(/* sql */`
     INSERT INTO customers (
       name, notes,
       adr1, adr2, district, locality, region, postcode, country,
@@ -99,7 +99,7 @@ export const updateForm = (req: Request, res: Response) => {
       email, tel
     FROM customers c
     WHERE refid = ?
-  `).get(req.params.id)
+  `).get(req.params.id as string)
   return res.render('customer/customer-form.vto', { mode: 'update', customer })
 }
 
@@ -110,7 +110,7 @@ export const update = (req: Request, res: Response) => {
     return res.render('customer/customer-form.vto', { mode: 'update', error: validation.error })
   }
 
-  const { refid } = res.locals.db.prepare<{}, { refid: string }>(/* sql */`
+  const { refid } = res.locals.db.prepare(/* sql */`
     UPDATE customers
     SET
       updated_at = datetime('now'),
@@ -120,7 +120,7 @@ export const update = (req: Request, res: Response) => {
       email = @email, tel = @tel
     WHERE refid = @refid
     RETURNING *;
-  `).get({ ...validation.data, refid: req.params.id })!
+  `).get({ ...validation.data, refid: req.params.id as string })!
   
   return res.redirect(303, `/customers/${refid}`)
 }
@@ -128,7 +128,7 @@ export const update = (req: Request, res: Response) => {
 export const del = (req: Request, res: Response) => {
   res.locals.db.prepare(/* sql */`
     DELETE FROM customers WHERE refid = ?
-  `).run(req.params.id)
+  `).run(req.params.id as string)
   
   return res.redirect(303, `/customers`)
 }

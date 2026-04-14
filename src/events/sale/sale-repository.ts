@@ -1,4 +1,4 @@
-import type { Database } from "better-sqlite3";
+import type { Database } from "../../db/db.ts";
 import { saleItemSchema } from "./sale-schema.ts";
 import z from "zod";
 

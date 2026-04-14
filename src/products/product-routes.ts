@@ -30,7 +30,7 @@ export const getDetail = (req: Request, res: Response) => {
       name, price, barcode
     FROM products c
     WHERE refid = ?;
-  `).get(req.params.id)
+  `).get(req.params.id as string)
   
   return res.render('product/product-detail.vto', { product })
 }
@@ -48,7 +48,7 @@ export const post = (req: Request, res: Response) => {
   
   const product = validation.data
   
-  const { refid } = res.locals.db.prepare<{}, { refid: string }>(/* sql */`
+  const { refid } = res.locals.db.prepare(/* sql */`
     INSERT INTO products (
       name, price, barcode
     ) VALUES (
@@ -66,7 +66,7 @@ export const updateForm = (req: Request, res: Response) => {
       name, price, barcode
     FROM products c
     WHERE refid = ?
-  `).get(req.params.id)
+  `).get(req.params.id as string)
   return res.render('product/product-form.vto', { mode: 'update', product })
 }
 
@@ -77,14 +77,14 @@ export const update = (req: Request, res: Response) => {
     return res.render('product/product-form.vto', { mode: 'update', error: validation.error })
   }
 
-  const { refid } = res.locals.db.prepare<{}, { refid: string }>(/* sql */`
+  const { refid } = res.locals.db.prepare(/* sql */`
     UPDATE products
     SET
       updated_at = datetime('now'),
       name = @name, price = @price, barcode = @barcode
     WHERE refid = @refid
     RETURNING *;
-  `).get({ ...validation.data, refid: req.params.id })!
+  `).get({ ...validation.data, refid: req.params.id as string })!
   
   return res.redirect(303, `/products/${refid}`)
 }
@@ -92,7 +92,7 @@ export const update = (req: Request, res: Response) => {
 export const del = (req: Request, res: Response) => {
   res.locals.db.prepare(/* sql */`
     DELETE FROM products WHERE refid = ?
-  `).run(req.params.id)
+  `).run(req.params.id as string)
   
   return res.redirect(303, `/products`)
 }

@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { parseDatetimeLocal } from '../../common/date_util.ts';
 
 export const saleItemSchema = z.object({
   name: z.string(),
@@ -11,7 +12,7 @@ export const saleItemSchema = z.object({
 });
 
 export const saleSchema = z.object({
-  sold_at: z.coerce.date(),
+  sold_at: z.iso.datetime({ local: true }).transform(parseDatetimeLocal),
   total_amount: z.coerce.number().transform(it => Math.round(it * 100)).optional(),
   currency: z.string().optional().default("TRY"),
   notes: z.string().optional(),

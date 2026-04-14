@@ -30,7 +30,7 @@ export const getDetail = (req: Request, res: Response) => {
     FROM conversations c
     JOIN customers cu ON c.customer_id = cu.id
     WHERE c.refid = ?;
-  `).get(req.params.id)
+  `).get(req.params.id as string)
   
   return res.render('conversation/conversation-detail.vto', { conversation })
 }
@@ -41,7 +41,7 @@ export const createForm = (req: Request, res: Response) => {
       id, refid, name
     FROM customers
     WHERE refid = ?;
-  `).get(req.params.customer_id)
+  `).get(req.params.customer_id as string)
   return res.render('conversation/conversation-form.vto', {
     mode: 'create',
     customer,
@@ -49,12 +49,12 @@ export const createForm = (req: Request, res: Response) => {
 }
 
 export const post = (req: Request, res: Response) => {
-  const customer = res.locals.db.prepare<{}, { id: number }>(/* sql */ `
+  const customer = res.locals.db.prepare(/* sql */ `
     SELECT
       id, refid, name
     FROM customers
     WHERE refid = ?;
-  `).get(req.params.customer_id)
+  `).get(req.params.customer_id as string)
 
   if (!customer) {
     return res.status(404)
@@ -68,7 +68,7 @@ export const post = (req: Request, res: Response) => {
   
   const conversation = validation.data
   
-  const { refid } = res.locals.db.prepare<{}, { refid: string }>(/* sql */`
+  const { refid } = res.locals.db.prepare(/* sql */`
     INSERT INTO conversations (
       customer_id,
       occurred_at, notes, medium
@@ -92,7 +92,7 @@ export const updateForm = (req: Request, res: Response) => {
       occurred_at, notes, medium
     FROM conversations c
     WHERE refid = ?
-  `).get(req.params.id)
+  `).get(req.params.id as string)
   return res.render('conversation/conversation-form.vto', { mode: 'update', conversation })
 }
 
@@ -103,26 +103,26 @@ export const update = (req: Request, res: Response) => {
     return res.render('conversation/conversation-form.vto', { mode: 'update', error: validation.error })
   }
 
-  const { refid } = res.locals.db.prepare<{}, { refid: string }>(/* sql */`
+  const { refid } = res.locals.db.prepare(/* sql */`
     UPDATE conversations
     SET
       updated_at = datetime('now'),
       @occurred_at = occurred_at, @notes = notes, @medium = medium
     WHERE refid = @refid
     RETURNING *;
-  `).get({ ...validation.data, refid: req.params.id })!
+  `).get({ ...validation.data, refid: req.params.id } as any)!
   
   return res.redirect(303, `/conversations/${refid}`)
 }
 
 export const del = (req: Request, res: Response) => {
-  const result = res.locals.db.prepare<{}, { cust_refid: string }>(/* sql */`
+  const result = res.locals.db.prepare(/* sql */`
     DELETE FROM conversations WHERE refid = ?
     RETURNING (
       SELECT c.refid FROM customers c
       WHERE c.id = conversations.customer_id
     ) AS cust_refid
-  `).get(req.params.id)
+  `).get(req.params.id as string)
   if (!result) res.status(404)
   else return res.redirect(303, `/customers/${result.cust_refid}`)
 }

@@ -26,7 +26,7 @@
 
     <div>
       <label for="sale.sold_at">Tarih*</label>
-      <input type="datetime-local" id="sale.sold_at" id="sold_at"
+      <input type="datetime-local" id="sale.sold_at" name="sold_at"
         value="{{ mode === 'create' ? new Date() : sale?.sold_at |> date("yyyy-MM-dd'T'hh:mm") }}"
         required>
     </div>

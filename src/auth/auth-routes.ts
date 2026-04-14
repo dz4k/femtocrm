@@ -26,7 +26,7 @@ export const post = (req: Request, res: Response) => {
   }
   
   const { email, password, redirect_to } = validation.data
-  const user = res.locals.db.prepare<[string], { refid: string, pwhash: string }>(/* sql */`
+  const user = res.locals.db.prepare(/* sql */`
     SELECT refid, email, pwhash FROM users WHERE email = ?
   `).get(email)
 
@@ -40,11 +40,11 @@ export const post = (req: Request, res: Response) => {
   
   if (!user.pwhash) {
     // User has no password.
-    req.session!.user = user.refid
+    req.session!.user = user.refid as string
     return res.redirect('/me/set-password')
   }
   
-  const pwcheck = verifyPassword(user.pwhash, password)
+  const pwcheck = verifyPassword(user.pwhash as string, password)
 
   if (!pwcheck) {
     res.status(400)
@@ -56,13 +56,13 @@ export const post = (req: Request, res: Response) => {
 
   // Login successful
 
-  req.session!.user = user.refid
+  req.session!.user = user.refid as string
   return res.redirect('/')
 }
 
 export const middleware = (req: Request, res: Response, next: NextFunction) => {
   if (req.session!.user) {
-    res.locals.user = res.locals.db.prepare<[string], { refid: string, pwhash: string }>(/* sql */
+    res.locals.user = res.locals.db.prepare(/* sql */
       `SELECT refid, email, forename, surname, pwhash FROM users WHERE refid = ?`
     ).get(req.session!.user)
   }
@@ -84,7 +84,7 @@ export const setPasswordPage = (req: Request, res: Response) => {
 
 export const setPassword = (req: Request, res: Response) => {
   if (!req.session!.user) return res.redirect('/')
-  const user = res.locals.db.prepare<[string], { refid: string, pwhash: string }>(/* sql */`
+  const user = res.locals.db.prepare(/* sql */`
     SELECT refid, email, pwhash FROM users WHERE refid = ?
   `).get(req.session!.user)
   if (!user) return res.redirect('/')
@@ -102,7 +102,7 @@ export const setPassword = (req: Request, res: Response) => {
   const { password } = validation.data
   const pwHash = hashPassword(password)
   
-  res.locals.db.prepare<[string, string]>(/* sql */`
+  res.locals.db.prepare(/* sql */`
     UPDATE users SET pwhash = ? WHERE refid = ?
   `).run(pwHash, user.refid)
   

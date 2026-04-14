@@ -32,7 +32,7 @@ export const getDetail = (req: Request, res: Response) => {
     FROM payments p
     JOIN customers cu ON p.customer_id = cu.id
     WHERE p.refid = ?;
-  `).get(req.params.id)
+  `).get(req.params.id as string)
   
   return res.render('payment/payment-detail.vto', { payment })
 }
@@ -43,7 +43,7 @@ export const createForm = (req: Request, res: Response) => {
       id, refid, name
     FROM customers
     WHERE refid = ?;
-  `).get(req.params.customer_id)
+  `).get(req.params.customer_id as string)
   return res.render('payment/payment-form.vto', {
     mode: 'create',
     customer,
@@ -51,12 +51,12 @@ export const createForm = (req: Request, res: Response) => {
 }
 
 export const post = (req: Request, res: Response) => {
-  const customer = res.locals.db.prepare<{}, { id: number }>(/* sql */ `
+  const customer = res.locals.db.prepare(/* sql */ `
     SELECT
       id, refid, name
     FROM customers
     WHERE refid = ?;
-  `).get(req.params.customer_id)
+  `).get(req.params.customer_id as string)
 
   if (!customer) {
     return res.status(404)
@@ -70,7 +70,7 @@ export const post = (req: Request, res: Response) => {
   
   const payment = validation.data
   
-  const { refid } = res.locals.db.prepare<{}, { refid: string }>(/* sql */`
+  const { refid } = res.locals.db.prepare(/* sql */`
     INSERT INTO payments (
       customer_id,
       received_at, amount, method, ext_refid, notes
@@ -88,14 +88,14 @@ export const post = (req: Request, res: Response) => {
 }
 
 export const updateForm = (req: Request, res: Response) => {
-  const payment = res.locals.db.prepare<{}, { customer_id: number }>(/* sql */ `
+  const payment = res.locals.db.prepare(/* sql */ `
     SELECT
       id, refid, created_at, customer_id,
       received_at, amount, method, ext_refid, notes
     FROM payments c
     WHERE refid = ?
-  `).get(req.params.id)!
-  const customer = res.locals.db.prepare<{}, { id: number }>(/* sql */ `
+  `).get(req.params.id as string)!
+  const customer = res.locals.db.prepare(/* sql */ `
     SELECT id, refid, name FROM customers WHERE id = ?;
   `).get(payment.customer_id)
   return res.render('payment/payment-form.vto', { mode: 'update', customer, payment })
@@ -108,7 +108,7 @@ export const update = (req: Request, res: Response) => {
     return res.render('payment/payment-form.vto', { mode: 'update', error: validation.error })
   }
 
-  const { refid } = res.locals.db.prepare<{}, { refid: string }>(/* sql */`
+  const { refid } = res.locals.db.prepare(/* sql */`
     UPDATE payments
     SET
       updated_at = datetime('now'),
@@ -116,19 +116,19 @@ export const update = (req: Request, res: Response) => {
       ext_refid = @ext_refid, notes = @notes
     WHERE refid = @refid
     RETURNING *;
-  `).get({ ...validation.data, received_at: validation.data.received_at.toISOString(), refid: req.params.id })!
+  `).get({ ...validation.data, received_at: validation.data.received_at.toISOString(), refid: req.params.id as string })!
   
   return res.redirect(303, `/payments/${refid}`)
 }
 
 export const del = (req: Request, res: Response) => {
-  const result = res.locals.db.prepare<{}, { cust_refid: string }>(/* sql */`
+  const result = res.locals.db.prepare(/* sql */`
     DELETE FROM payments WHERE refid = ?
     RETURNING (
       SELECT c.refid FROM customers c
       WHERE c.id = payments.customer_id
     ) AS cust_refid
-  `).get(req.params.id)
+  `).get(req.params.id as string)
   if (!result) res.status(404)
   else return res.redirect(303, `/customers/${result.cust_refid}`)
 }

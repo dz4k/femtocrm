@@ -3,6 +3,7 @@ import { z } from 'zod'
 
 import { saleSchema } from './sale-schema.ts'
 import { insertItem } from './sale-repository.ts'
+import { transact } from '../../db/transact.ts'
 
 export const get = (req: Request, res: Response) => {
   const sales = res.locals.db.prepare(/* sql */ `
@@ -29,7 +30,7 @@ export const getDetail = (req: Request, res: Response) => {
     FROM sale_details s
     LEFT JOIN customers cu ON s.customer_id = cu.id
     WHERE s.refid = ?;
-  `).get(req.params.id)
+  `).get(req.params.id as string)
   
   return res.render('sale/sale-detail.vto', { sale })
 }
@@ -40,7 +41,7 @@ export const createForm = (req: Request, res: Response) => {
       id, refid, name
     FROM customers
     WHERE refid = ?;
-  `).get(req.params.customer_id)
+  `).get(req.params.customer_id as string)
   const products = res.locals.db.prepare(/* sql */ `
     SELECT
       id, refid, name, price
@@ -54,12 +55,12 @@ export const createForm = (req: Request, res: Response) => {
 }
 
 export const post = (req: Request, res: Response) => {
-  const customer = res.locals.db.prepare<{}, { id: number }>(/* sql */ `
+  const customer = res.locals.db.prepare(/* sql */ `
     SELECT
       id, refid, name
     FROM customers
     WHERE refid = ?;
-  `).get(req.params.customer_id)
+  `).get(req.params.customer_id as string)
 
   if (!customer) {
     return res.status(404)
@@ -76,8 +77,8 @@ export const post = (req: Request, res: Response) => {
   computeTotals(sale)
   
   let id, refid
-  res.locals.db.transaction(() => {
-    ({ id, refid } = res.locals.db.prepare<{}, { id: number, refid: string }>(/* sql */`
+  transact(res.locals.db, () => {
+    ({ id, refid } = res.locals.db.prepare(/* sql */`
       INSERT INTO sales (
         customer_id,
         sold_at, total_amount, notes
@@ -89,10 +90,10 @@ export const post = (req: Request, res: Response) => {
       ...sale,
       sold_at: sale.sold_at.toISOString().slice(0, 10),
       customer_id: customer.id,
-    })!)
+    } as any)!)
 
     for (const item of sale.line_items) {
-      insertItem(res.locals.db, { ...item, sale_id: id })
+      insertItem(res.locals.db, { ...item, sale_id: id as number })
     }
   })()
   
@@ -107,8 +108,8 @@ export const updateForm = (req: Request, res: Response) => {
       s.sold_at, s.total_amount, s.currency, s.notes, s.line_items
     FROM sale_details s
     WHERE s.refid = ?;
-  `).get(req.params.id)
-  sale.line_items = JSON.parse(sale.line_items)
+  `).get(req.params.id as string)!
+  sale.line_items = JSON.parse(sale.line_items as string)
 
   const customer = res.locals.db.prepare(/* sql */ `
     SELECT
@@ -137,8 +138,8 @@ export const update = (req: Request, res: Response) => {
   computeTotals(sale)
 
   let id, refid
-  res.locals.db.transaction(() => {
-    ({ id, refid } = res.locals.db.prepare<{}, { id: number, refid: string }>(/* sql */`
+  transact(res.locals.db, () => {
+    ({ id, refid } = res.locals.db.prepare(/* sql */`
       UPDATE sales
       SET
         updated_at = datetime('now'),
@@ -149,12 +150,12 @@ export const update = (req: Request, res: Response) => {
       ...validation.data,
       sold_at: validation.data.sold_at.toISOString(),
       refid: req.params.id,
-    })!)
+    } as any)!)
     res.locals.db.prepare(/* sql */ `
       DELETE FROM sale_items WHERE sale_id = ?
     `).run(id)
     for (const item of validation.data.line_items) {
-      insertItem(res.locals.db, { ...item, sale_id: id })
+      insertItem(res.locals.db, { ...item, sale_id: id as number })
     }
   })()
   
@@ -169,13 +170,13 @@ const computeTotals = (sale: z.infer<typeof saleSchema>) => {
 }
 
 export const del = (req: Request, res: Response) => {
-  const result = res.locals.db.prepare<{}, { cust_refid: string }>(/* sql */`
+  const result = res.locals.db.prepare(/* sql */`
     DELETE FROM sales WHERE refid = ?
     RETURNING (
       SELECT c.refid FROM customers c
       WHERE c.id = sales.customer_id
     ) AS cust_refid
-  `).get(req.params.id)
+  `).get(req.params.id as string)
   if (!result) res.status(404)
   else return res.redirect(303, `/customers/${result.cust_refid}`)
 }

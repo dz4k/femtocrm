@@ -3,9 +3,8 @@
 import { readFileSync } from "node:fs"
 import { join } from "node:path"
 
-import Database_ from "better-sqlite3";
-
-import type { Database } from "./db.ts";
+import { Database } from "./db.ts";
+import { transact } from "./transact.ts";
 
 export const migrate = (db: Database) => migrateTo(
   db,
@@ -13,31 +12,31 @@ export const migrate = (db: Database) => migrateTo(
 )
 
 export const migrateTo = (realDB: Database, schema: string) => {
-  const pristineDB = new Database_(":memory:")
+  const pristineDB = new Database(":memory:")
   pristineDB.exec(schema)
 
   try {
-    realDB.pragma("foreign_keys = 0")
-    realDB.transaction(() => {
+    realDB.exec(/* sql */ `PRAGMA foreign_keys = 0`)
+    transact(realDB, () => {
 
       // DROP VIEWS
 
-      realDB.prepare<[], SqliteMaster>(/* sql */ `
+      realDB.prepare(/* sql */ `
         SELECT name FROM sqlite_master WHERE type = 'view'
       `).all().forEach(({ name }) => realDB.exec(/* sql */ `DROP VIEW ${name}`))
 
       // MIGRATE TABLES
       
       const pristineTables = namedRowsToObject(
-        pristineDB.prepare<[], SqliteMaster>(/* sql */ `
+        pristineDB.prepare(/* sql */ `
           SELECT name, sql FROM sqlite_master
           WHERE type = 'table' AND name != 'sqlite_sequence'
-        `).all())
+        `).all() as SqliteMaster[])
       const realTables = namedRowsToObject(
-        realDB.prepare<[], SqliteMaster>(/* sql */ `
+        realDB.prepare(/* sql */ `
           SELECT name, sql FROM sqlite_master
           WHERE type = 'table' AND name != 'sqlite_sequence'
-        `).all())
+        `).all() as SqliteMaster[])
       const tables = keysDiff(realTables, pristineTables)
       console.log("Migrating tables: ", tables)
 
@@ -52,13 +51,13 @@ export const migrateTo = (realDB: Database, schema: string) => {
       // MIGRATE INDEXES (not indices)
       
       const pristineIndexes = namedRowsToObject(
-        pristineDB.prepare<[], SqliteMaster>(/* sql */ `
+        pristineDB.prepare(/* sql */ `
           SELECT name, sql FROM sqlite_master WHERE type = 'index'
-        `).all())
+        `).all() as SqliteMaster[])
       const realIndexes = namedRowsToObject(
-        realDB.prepare<[], SqliteMaster>(/* sql */ `
+        realDB.prepare(/* sql */ `
           SELECT name, sql FROM sqlite_master WHERE type = 'index'
-        `).all())
+        `).all() as SqliteMaster[])
 
       const indexes = keysDiff(realIndexes, pristineIndexes)
 
@@ -75,13 +74,13 @@ export const migrateTo = (realDB: Database, schema: string) => {
       
       // RECREATE VIEWS
 
-      pristineDB.prepare<[], SqliteMaster>(/* sql */ `
+      (pristineDB.prepare(/* sql */ `
         SELECT name, sql FROM sqlite_master WHERE type = 'view'
-      `).all().forEach(({ sql }) => realDB.exec(sql))
+      `).all() as SqliteMaster[]).forEach(({ sql }) => realDB.exec(sql))
       
       // VALIDATE
       
-      if ((realDB.pragma("foreign_key_check") as any[]).length) {
+      if (realDB.prepare("PRAGMA foreign_key_check").all().length) {
         throw new Error("Migrated DB fails foreign key check")
       }
     })()
@@ -89,7 +88,7 @@ export const migrateTo = (realDB: Database, schema: string) => {
   } catch (e) {
     console.error("Migration failed:", e)
   } finally {
-    realDB.pragma("foreign_keys = 1")
+    realDB.exec("PRAGMA foreign_keys = 1")
   }
 }
 
@@ -102,8 +101,8 @@ const migrateTable = (
 ) => {
   if (sqlNormalize(realSchema) === sqlNormalize(pristineSchema)) return
   
-  const pristineColumns = (pristineDB.pragma(`table_info(${tableName})`) as ColumnInfo[]).map(c => c.name)
-  const realColumns = (realDB.pragma(`table_info(${tableName})`) as ColumnInfo[]).map(c => c.name)
+  const pristineColumns = (pristineDB.prepare(`PRAGMA table_info(${tableName})`).all() as ColumnInfo[]).map(c => c.name)
+  const realColumns = (realDB.prepare(`PRAGMA table_info(${tableName})`).all() as ColumnInfo[]).map(c => c.name)
   const keptColumns = new Set(pristineColumns).intersection(new Set(realColumns))
   
   console.log(`Migrating ${tableName}:`, { schema: pristineSchema, pristineColumns, realColumns, keptColumns })

@@ -1,12 +1,12 @@
-import Database from "better-sqlite3"
+import { DatabaseSync as Database } from "node:sqlite"
 
-const db = new Database(
-  process.env.DATABASE,
-  {},
-)
+const db = new Database(process.env.DATABASE ?? ':memory:', {
+  enableForeignKeyConstraints: true,
+  allowUnknownNamedParameters: true,
+})
 
-db.pragma('journal_mode = WAL')
+db.exec('PRAGMA journal_mode = WAL')
+
 db.function("uuid4", () => crypto.randomUUID())
 
-export { db }
-export type { Database } from "better-sqlite3"
+export { db, Database }
