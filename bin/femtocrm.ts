@@ -1,5 +1,7 @@
-import { db, type Database } from "./db/db.ts";
-import { migrate } from "./db/migrate.ts";
+#!/usr/bin/env node
+
+import { db, type Database } from "../lib/db/db.ts";
+import { migrate } from "../lib/db/migrate.ts";
 
 migrate(db);
 
@@ -9,7 +11,7 @@ z.config(z.locales.tr())
 import express from "express";
 import cookieSession from "cookie-session";
 
-import ventoEngine, { getIcon } from './common/views.ts';
+import ventoEngine, { getIcon } from '../lib/common/views.ts';
 
 const app = express();
 
@@ -59,13 +61,13 @@ app.use(
   }),
 );
 
-import * as auth from "./auth/auth-routes.ts";
-import * as customers from "./customer/customer-routes.ts";
-import * as conversations from "./events/conversation/conversation-routes.ts";
-import * as payments from "./events/payment/payment-routes.ts";
-import * as sales from "./events/sale/sale-routes.ts";
-import * as products from "./products/product-routes.ts";
-import * as register from "./events/register-routes.ts";
+import * as auth from "../lib/auth/auth-routes.ts";
+import * as customers from "../lib/customer/customer-routes.ts";
+import * as conversations from "../lib/events/conversation/conversation-routes.ts";
+import * as payments from "../lib/events/payment/payment-routes.ts";
+import * as sales from "../lib/events/sale/sale-routes.ts";
+import * as products from "../lib/products/product-routes.ts";
+import * as register from "../lib/events/register-routes.ts";
 
 app.get("/favicon.svg", (req, res) =>
   res.header('content-type', 'image/svg+xml').send(getIcon('arrow-right-left')));

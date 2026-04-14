@@ -9,17 +9,16 @@ primary_region = 'cdg'
 [build]
   dockerfile = 'Containerfile'
 
-[[mounts]]
-  source = 'femtocrm'
-  destination = '/var/lib/femtocrm'
-
 [http_service]
   internal_port = 5000
   force_https = true
   auto_stop_machines = 'stop'
   auto_start_machines = true
   min_machines_running = 0
-  processes = ['app']
+
+[[mounts]]
+  source = 'femtocrm'
+  destination = '/var/lib/femtocrm'
 
 [[vm]]
   memory = '512mb'

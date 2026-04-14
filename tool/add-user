@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 
-import { db } from "../src/db/db.ts";
+import { db } from "../lib/db/db.ts";
 
 const [, , email, forename, surname] = process.argv;
 db.prepare(/* sql */ `
