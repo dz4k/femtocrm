@@ -1,3 +1,3 @@
 #!/bin/sh
-set -a; . dev.env
-exec watchexec -o restart bin/main.ts
+set -a; source dev.env
+exec watchexec -o restart bin/femtocrm.ts

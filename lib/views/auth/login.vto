@@ -2,7 +2,7 @@
 
 <main>
   <h1>Giriş Yap</h1>
-  <form class="flex-column" method="POST">
+  <form class="flex-column wide-inputs" method="POST">
     {{ if error }}
       <div class="bad box">
         <p>{{ error }}</p>
@@ -19,7 +19,9 @@
       <span>Şifre</span>
       <input type="password" name="password" required>
     </label>
-    <button>Giriş</button>
+    <p>
+      <button>Giriş</button>
+    </p>
   </form>
 </main>
 

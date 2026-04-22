@@ -27,7 +27,7 @@ app.set("trust proxy", 1)
 
 app.engine("vto", ventoEngine);
 app.set("view engine", "vto");
-app.set("views", "./src/views");
+app.set("views", "./lib/views");
 
 app.use(express.urlencoded({ extended: true }))
 
@@ -71,7 +71,7 @@ import * as register from "../lib/events/register-routes.ts";
 
 app.get("/favicon.svg", (req, res) =>
   res.header('content-type', 'image/svg+xml').send(getIcon('arrow-right-left')));
-app.use("/public", express.static('src/public'))
+app.use("/public", express.static('lib/public'))
 
 app.use(auth.middleware);
 
